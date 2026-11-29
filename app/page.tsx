@@ -111,6 +111,20 @@ const menuItems = [
     sombra: 'rgba(124,58,237,0.35)',
   },
   {
+    // Herramienta propia de ParapenteAndino: en las demás empresas la tarjeta no existe
+    href: '/giftcards',
+    soloEmpresa: 'parapenteandino',
+    soloAdmin: true,
+    emoji: '🎁',
+    titulo: 'Giftcards',
+    descripcion: 'Genera giftcards para regalar y márcalas al canjear',
+    from: '#f08a3c',
+    to: '#c2621a',
+    texto: '#fff',
+    subtexto: '#ffe4cc',
+    sombra: 'rgba(240,138,60,0.35)',
+  },
+  {
     href: '/admin',
     emoji: '🛠️',
     titulo: 'Panel de empresas',
