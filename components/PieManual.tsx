@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { capituloDe } from '@/lib/manual'
+import { useEsCuentas } from '@/lib/cuentas-host'
 
 // Ayuda al pie, en todas las pantallas de la app. Se esconde donde el manual no
 // viene al caso: el login (todavía no hay sesión), la ficha que abre el pasajero
@@ -11,7 +12,9 @@ export default function PieManual() {
   const path = usePathname()
   // La X lo esconde hasta recargar: a propósito sin localStorage, que vuelva a aparecer
   const [oculto, setOculto] = useState(false)
-  if (oculto || path === '/login' || path.startsWith('/ficha/') || path.startsWith('/docs/')) return null
+  // En cuentas.* (finanzas personales) el manual de Reservaps no viene al caso
+  const esCuentas = useEsCuentas()
+  if (oculto || esCuentas || path === '/login' || path.startsWith('/ficha/') || path.startsWith('/docs/')) return null
 
   // Flotante y chico: como pie de página sumaba alto a pantallas que ya ocupan
   // la ventana entera (min-h-screen) y obligaba a hacer scroll. Va a la

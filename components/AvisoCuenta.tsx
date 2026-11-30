@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
+import { useEsCuentas } from '@/lib/cuentas-host'
 
 type Cuenta = { estado: string; vence: string; suspende: string }
 
@@ -15,7 +16,8 @@ const fecha = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('es-C
 
 export default function AvisoCuenta({ children }: { children: React.ReactNode }) {
   const ruta = usePathname()
-  const libre = LIBRES.some(l => ruta.startsWith(l))
+  // cuentas.* no es una empresa: no hay plan que cobrar
+  const libre = useEsCuentas() || LIBRES.some(l => ruta.startsWith(l))
   const [cuenta, setCuenta] = useState<Cuenta | null>(null)
   const [superadmin, setSuperadmin] = useState(false)
 
