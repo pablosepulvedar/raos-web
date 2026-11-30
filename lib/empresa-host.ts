@@ -9,7 +9,7 @@
 export function slugDelHost(host: string | null | undefined): string {
   const limpio = (host ?? '').split(':')[0].toLowerCase()
   const sub = limpio.split('.')[0]
-  // `admin` y `auth` no son empresas, y sin subdominio no hay nada que decir
-  if (!sub || sub === 'admin' || sub === 'auth' || sub === 'localhost' || !limpio.includes('.')) return ''
+  // `admin`, `auth` y `cuentas` no son empresas, y sin subdominio no hay nada que decir
+  if (!sub || ['admin', 'auth', 'cuentas', 'localhost'].includes(sub) || !limpio.includes('.')) return ''
   return sub
 }

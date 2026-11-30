@@ -13,7 +13,8 @@ const TTL = 5 * 60_000
 // No son empresas pero tienen que seguir vivos:
 //   admin -> el panel del superadmin
 //   auth  -> el host fijo al que Google devuelve el OAuth (lib/oauth-estado.ts)
-const RESERVADOS = new Set(['admin', 'auth'])
+//   cuentas -> finanzas personales de Pablo y Bárbara (app/cuentas, middleware.ts)
+const RESERVADOS = new Set(['admin', 'auth', 'cuentas'])
 
 // Solo se filtra el dominio del comodín. Lo demás (localhost, workers.dev, una
 // previsualización) pasa sin preguntar.

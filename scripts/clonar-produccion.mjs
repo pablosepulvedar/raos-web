@@ -20,9 +20,10 @@ const tmp = mkdtempSync(join(tmpdir(), 'clon-'))
 const volcado = join(tmp, 'prod.sql')
 
 try {
-  // --data-only ya trae auth junto con public: volcarlos aparte duplicaba los usuarios
+  // --data-only ya trae auth junto con public: volcarlos aparte duplicaba los usuarios.
+  // --remote: desde la CLI v3 el dump apunta a la base LOCAL si no se dice (y volcaba la local vieja)
   console.log('Volcando datos de produccion...')
-  correr(['dotenv', '-e', '.env', '--', 'npx', 'supabase', 'db', 'dump', '-f', volcado, '--data-only'])
+  correr(['dotenv', '-e', '.env', '--', 'npx', 'supabase', 'db', 'dump', '--remote', '-f', volcado, '--data-only'])
 
   const cabecera = `-- Clon de produccion del ${new Date().toISOString().slice(0, 16).replace('T', ' ')}
 -- Generado por scripts/clonar-produccion.mjs. No editar a mano.

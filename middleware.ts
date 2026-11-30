@@ -11,6 +11,13 @@ export async function middleware(request: NextRequest) {
   }
   const isLoginPage = path === '/login'
 
+  // cuentas.<dominio> son las finanzas personales de Pablo y Bárbara, no una empresa.
+  // Ese host solo sirve /cuentas/* (y el login); desde un host de empresa esas rutas no existen.
+  const esCuentas = (request.headers.get('host') ?? '').split('.')[0] === 'cuentas'
+  if (!esCuentas && (path === '/cuentas' || path.startsWith('/cuentas/'))) {
+    return new NextResponse('No existe', { status: 404 })
+  }
+
   // La ficha de riesgo la abre el pasajero sin sesión, con su token
   if (path.startsWith('/ficha/') || path === '/api/ficha') return NextResponse.next()
 
@@ -57,6 +64,12 @@ export async function middleware(request: NextRequest) {
 
   if (hasSession && isLoginPage) {
     return NextResponse.redirect(new URL(esAdmin ? '/admin' : '/', request.url))
+  }
+
+  // En cuentas.* la URL queda limpia (cuentas.reservaps.cl/) y por dentro se sirve /cuentas.
+  // Todo lo demás de la app (reservas, pilotos, API de empresa) cae en /cuentas/... y no existe.
+  if (esCuentas && !isLoginPage && path !== '/cuentas' && !path.startsWith('/cuentas/')) {
+    return NextResponse.rewrite(new URL(`/cuentas${path === '/' ? '' : path}${request.nextUrl.search}`, request.url))
   }
 
   return NextResponse.next()
