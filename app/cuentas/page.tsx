@@ -149,7 +149,7 @@ export default function Inicio() {
               </Link>
             )}
             <div className="flex flex-col gap-2">
-              {cuentas.map(c => (
+              {[...cuentas].sort((a, b) => Number(a.tipo === 'credito') - Number(b.tipo === 'credito') || (a.tipo === 'credito' ? Number(a.saldo) - Number(b.saldo) : Number(b.saldo) - Number(a.saldo))).map(c => (
                 <Link key={c.id} href={`/movimientos?cuenta=${c.id}`} className="bg-white rounded-xl border border-[#dde7e0] px-4 py-3 flex items-center gap-3 hover:border-[#24914c]/50">
                   <span className="text-xl">{TIPOS_CUENTA[c.tipo].split(' ')[0]}</span>
                   <span className="flex-1 min-w-0">
