@@ -87,15 +87,15 @@ export default function Inicio() {
         </div>
 
         {miembro && (
-          <div className="max-w-lg mx-auto mt-6 grid grid-cols-3 gap-2 text-center">
+          <div className="max-w-lg -mx-3 sm:mx-auto mt-6 grid grid-cols-3 gap-1.5 text-center">
             {[
               ['Disponible', disponible],
               ['Tarjetas', tarjetas],
               ['Deudas', -deuda],
             ].map(([t, v]) => (
-              <div key={t as string} className="bg-white/10 rounded-xl py-3 px-1">
+              <div key={t as string} className="bg-white/10 rounded-xl py-4 px-1">
                 <p className="text-[11px] text-[#a9dcc4] uppercase tracking-wider font-semibold">{t}</p>
-                <p className="text-lg font-extrabold mt-0.5" style={{ color: (v as number) < 0 ? '#ffb4a8' : FLUOR }}>{clp(v as number)}</p>
+                <p className="text-[15px] sm:text-lg font-extrabold mt-1 whitespace-nowrap tracking-tight tabular-nums" style={{ color: (v as number) < 0 ? '#ffb4a8' : FLUOR }}>{clp(v as number)}</p>
               </div>
             ))}
           </div>
