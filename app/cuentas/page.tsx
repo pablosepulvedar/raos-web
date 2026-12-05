@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
 import Cargando from '@/components/Cargando'
-import { FLUOR, LETRA, TIPOS_CUENTA, VERDE, VERDE_2, clp, type Cuenta } from './ui'
+import { Cupo, FLUOR, LETRA, TIPOS_CUENTA, VERDE, VERDE_2, clp, type Cuenta } from './ui'
 
 const supabase = createClient()
 
@@ -152,7 +152,10 @@ export default function Inicio() {
               {cuentas.map(c => (
                 <Link key={c.id} href={`/movimientos?cuenta=${c.id}`} className="bg-white rounded-xl border border-[#dde7e0] px-4 py-3 flex items-center gap-3 hover:border-[#24914c]/50">
                   <span className="text-xl">{TIPOS_CUENTA[c.tipo].split(' ')[0]}</span>
-                  <span className="flex-1 font-semibold text-[#16241c] truncate">{c.nombre}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-[#16241c] truncate">{c.nombre}</span>
+                    <Cupo c={c} />
+                  </span>
                   <span className={`font-bold ${c.saldo < 0 ? 'text-[#d9534f]' : 'text-[#06513a]'}`}>{clp(Number(c.saldo))}</span>
                 </Link>
               ))}

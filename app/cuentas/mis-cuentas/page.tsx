@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import Cargando from '@/components/Cargando'
 import InputMonto from '@/components/InputMonto'
-import { Aviso, Pantalla, TIPOS_CUENTA, btn, btnSec, caja, campo, clp, etiqueta, type Cuenta } from '../ui'
+import { Aviso, Cupo, Pantalla, TIPOS_CUENTA, btn, btnSec, caja, campo, clp, etiqueta, type Cuenta } from '../ui'
 
 const supabase = createClient()
 
@@ -55,6 +55,7 @@ export default function MisCuentas() {
               <button className="flex-1 text-left min-w-0" onClick={() => setEditando(c)}>
                 <p className="font-bold text-[#16241c] truncate">{c.nombre}{!c.activa && ' (desactivada)'}</p>
                 <p className="text-xs text-[#5a6b61]">{TIPOS_CUENTA[c.tipo]} · partió con {clp(Number(c.saldo_inicial))}</p>
+                <Cupo c={c} />
               </button>
               <span className={`font-extrabold ${c.saldo < 0 ? 'text-[#d9534f]' : 'text-[#06513a]'}`}>{clp(Number(c.saldo))}</span>
             </div>
@@ -69,6 +70,7 @@ function Formulario({ cuenta, orden, alCerrar, alGuardar }: { cuenta?: Cuenta; o
   const [tipo, setTipo] = useState<Cuenta['tipo']>(cuenta?.tipo ?? 'banco')
   // En una tarjeta de crédito se escribe lo que se debe (positivo) y se guarda negativo
   const [saldo, setSaldo] = useState(String(Math.abs(Number(cuenta?.saldo_inicial ?? 0)) || ''))
+  const [cupo, setCupo] = useState(String(cuenta?.cupo ?? ''))
   const [activa, setActiva] = useState(cuenta?.activa ?? true)
   const [msg, setMsg] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -76,7 +78,7 @@ function Formulario({ cuenta, orden, alCerrar, alGuardar }: { cuenta?: Cuenta; o
   const guardar = async () => {
     if (!nombre.trim()) return setMsg('Ponle un nombre.')
     setOcupado(true)
-    const datos = { nombre: nombre.trim(), tipo, activa, saldo_inicial: (tipo === 'credito' ? -1 : 1) * Number(saldo || 0) }
+    const datos = { nombre: nombre.trim(), tipo, activa, saldo_inicial: (tipo === 'credito' ? -1 : 1) * Number(saldo || 0), cupo: tipo === 'credito' && cupo ? Number(cupo) : null }
     const { error } = cuenta
       ? await supabase.from('caja_cuentas').update(datos).eq('id', cuenta.id)
       : await supabase.from('caja_cuentas').insert({ ...datos, orden })
@@ -108,11 +110,18 @@ function Formulario({ cuenta, orden, alCerrar, alGuardar }: { cuenta?: Cuenta; o
           ))}
         </div>
       </div>
+      {tipo === 'credito' && (
+        <div>
+          <label className={etiqueta}>Cupo</label>
+          <InputMonto className={campo} value={cupo} onChange={setCupo} placeholder="0" />
+          <p className="text-xs text-[#5a6b61] mt-1">El cupo total de la tarjeta.</p>
+        </div>
+      )}
       <div>
-        <label className={etiqueta}>{tipo === 'credito' ? 'Lo que se debía al empezar' : 'Saldo al empezar'}</label>
+        <label className={etiqueta}>{tipo === 'credito' ? 'Deuda (lo ocupado hoy)' : 'Saldo al empezar'}</label>
         <InputMonto className={campo} value={saldo} onChange={setSaldo} placeholder="0" />
         <p className="text-xs text-[#5a6b61] mt-1">
-          {tipo === 'credito' ? 'Se resta: una tarjeta con deuda queda en negativo.' : 'Lo que había en la cuenta antes del primer movimiento anotado.'}
+          {tipo === 'credito' ? 'Lo ocupado de la tarjeta al empezar. Después suben los gastos con ella y bajan los pagos.' : 'Lo que había en la cuenta antes del primer movimiento anotado.'}
         </p>
       </div>
       {cuenta && (

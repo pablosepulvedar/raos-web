@@ -12,7 +12,7 @@ export const FLUOR = '#c6ff3a'
 // misma y el navegador cae en Times.
 export const LETRA = { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }
 
-export type Cuenta = { id: number; nombre: string; tipo: 'banco' | 'efectivo' | 'credito'; saldo_inicial: number; orden: number; activa: boolean; saldo: number }
+export type Cuenta = { id: number; nombre: string; tipo: 'banco' | 'efectivo' | 'credito'; saldo_inicial: number; orden: number; activa: boolean; saldo: number; cupo: number | null }
 export type Movimiento = {
   id: number; fecha: string; tipo: 'gasto' | 'ingreso' | 'transferencia'; monto: number
   cuenta_id: number; cuenta_destino_id: number | null; categoria: string | null; comentario: string | null; autor: string
@@ -57,4 +57,20 @@ export function Pantalla({ titulo, volver = '/', accion, children }: {
 
 export function Aviso({ ok, children }: { ok?: boolean; children: React.ReactNode }) {
   return <p className={`p-3 rounded-xl text-sm mb-4 ${ok ? 'bg-[#eafff1] text-[#06513a]' : 'bg-red-100 text-red-700'}`}>{children}</p>
+}
+
+// Tarjeta de crédito: cuánto del cupo está ocupado (el saldo negativo) y cuánto queda
+export function Cupo({ c }: { c: Cuenta }) {
+  if (c.tipo !== 'credito' || !c.cupo) return null
+  const ocupado = Math.max(0, -Number(c.saldo)), cupo = Number(c.cupo)
+  return (
+    <span className="block mt-1.5">
+      <span className="block h-2 rounded-full bg-[#e3ece6] overflow-hidden">
+        <span className="block h-full rounded-full" style={{ width: `${Math.min(100, ocupado / cupo * 100)}%`, background: ocupado > cupo ? '#d9534f' : '#c2621a' }} />
+      </span>
+      <span className="block text-xs text-[#5a6b61] mt-1">
+        Ocupado <b className="text-[#c2621a]">{clp(ocupado)}</b> · Disponible <b className="text-[#06513a]">{clp(cupo - ocupado)}</b> de {clp(cupo)}
+      </span>
+    </span>
+  )
 }
