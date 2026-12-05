@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
 import Cargando from '@/components/Cargando'
 import InputMonto from '@/components/InputMonto'
-import { Aviso, CATEGORIAS, Pantalla, btn, btnSec, campo, etiqueta, hoy, type Cuenta, type Movimiento } from '../ui'
+import { Aviso, CATEGORIAS, Pantalla, btn, btnSec, campo, clp, etiqueta, hoy, utmDe, type Cuenta, type Movimiento } from '../ui'
 
 const supabase = createClient()
 type Tipo = Movimiento['tipo']
@@ -30,6 +30,7 @@ export default function AnotarMovimiento() {
   const [comentario, setComentario] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [calculo, setCalculo] = useState<string | null>(null)
 
   useEffect(() => {
     (async () => {
@@ -65,6 +66,24 @@ export default function AnotarMovimiento() {
       setCuentas(lista)
     })()
   }, [])
+
+  // Categoría en UTM (Pensión): monto = UTM × valor de la UTM del mes de la fecha, según el SII.
+  // Al corregir uno ya anotado no se pisa el monto: solo se muestra el cálculo.
+  useEffect(() => {
+    const utm = tipo === 'gasto' ? utmDe(categoria) : null
+    if (!utm) return setCalculo(null)
+    let vigente = true
+    setCalculo('Buscando la UTM en el SII…')
+    fetch(`/utm?mes=${fecha.slice(0, 7)}`).then(r => r.json()).then(j => {
+      if (!vigente) return
+      if (j.error) return setCalculo(`${j.error}: escribe el monto a mano.`)
+      const total = Math.round(utm * j.valor)
+      if (!id) setMonto(String(total))
+      const mes = new Date(`${j.mes}-15T12:00`).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' })
+      setCalculo(`${utm.toLocaleString('es-CL', { maximumFractionDigits: 5 })} UTM × ${clp(j.valor)} (UTM de ${mes}, SII) = ${clp(total)}`)
+    }).catch(() => vigente && setCalculo('No se pudo leer la UTM: escribe el monto a mano.'))
+    return () => { vigente = false }
+  }, [tipo, categoria, fecha, id])
 
   // Vuelve a donde estaba (inicio o la lista); si entró directo, al inicio
   const volver = () => (history.length > 1 ? router.back() : router.push('/'))
@@ -119,6 +138,7 @@ export default function AnotarMovimiento() {
             <label className={etiqueta}>Monto</label>
             <InputMonto className={`${campo} text-3xl font-extrabold text-center`} style={{ color }} value={monto} onChange={setMonto}
               placeholder="0" autoFocus={!id} inputMode="numeric" />
+            {calculo && <p className="text-xs text-[#5a6b61] mt-1.5 text-center">{calculo}</p>}
           </div>
 
           <div className={tipo === 'transferencia' ? 'grid grid-cols-2 gap-3' : ''}>

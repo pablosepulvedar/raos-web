@@ -22,10 +22,15 @@ export const TIPOS_CUENTA = { banco: '🏦 Banco', efectivo: '💵 Efectivo', cr
 
 // Las de siempre, para partir; el campo acepta cualquier otra y después la sugiere
 export const CATEGORIAS = {
-  gasto: ['Supermercado', 'Casa', 'Cuentas básicas', 'Transporte', 'Bencina', 'Salud', 'Comida fuera', 'Mascotas', 'Ropa', 'Ocio', 'Regalos', 'Educación', 'Otros'],
+  gasto: ['Pensión', 'Supermercado', 'Casa', 'Cuentas básicas', 'Transporte', 'Bencina', 'Salud', 'Comida fuera', 'Mascotas', 'Ropa', 'Ocio', 'Regalos', 'Educación', 'Otros'],
   ingreso: ['Sueldo', 'Honorarios', 'Ventas', 'Devolución', 'Otros'],
   transferencia: [],
 }
+
+// Gastos fijos en UTM: al elegir la categoría el monto se calcula con la UTM del mes (SII)
+export const EN_UTM: Record<string, number> = { 'Pensión': 6.17351 }
+const llano = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
+export const utmDe = (categoria: string) => Object.entries(EN_UTM).find(([k]) => llano(k) === llano(categoria))?.[1] ?? null
 
 export const clp = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('es-CL')}`
 export const hoy = () => new Date().toLocaleDateString('sv-SE')
