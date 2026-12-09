@@ -1,5 +1,6 @@
 'use client'
 
+import SelectorSitio from '@/components/reserva/SelectorSitio'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -69,6 +70,7 @@ export default function Reservas() {
   const [nombre, setNombre]       = useState('')
   const [telefono, setTelefono]   = useState('')
   const [horId, setHorId]         = useState<number|null>(null)
+  const [sitioId, setSitioId]     = useState<number|null>(null)
   const [showHorPk, setShowHorPk] = useState(false)
   const [cantidad, setCantidad]   = useState('')
   const [srvs, setSrvs]           = useState<SrvSel[]>([])
@@ -233,7 +235,7 @@ export default function Reservas() {
     return h ? fmtH(h.horario) : '---'
   }
   const resetForm = () => {
-    setNombre(''); setTelefono(''); setHorId(null); setSrvs([])
+    setNombre(''); setTelefono(''); setHorId(null); setSitioId(null); setSrvs([])
     setCantidad(''); setFErr(null); setShowHorPk(false); setShowSrvPk(false); setShowForm(false)
   }
   const addSrv = (v: Valor) => {
@@ -253,7 +255,7 @@ export default function Reservas() {
     setSaving(true)
     try {
       const { data, error:err } = await sb.from('reservas')
-        .insert({ nombre:nombre.trim(), telefono:tel, fecha:formDate, horario_id:horId, cantidad:parseInt(cantidad,10) })
+        .insert({ nombre:nombre.trim(), telefono:tel, fecha:formDate, horario_id:horId, sitio_id:sitioId, cantidad:parseInt(cantidad,10) })
         .select('id').single()
       if (err||!data) throw err||new Error('Error')
       if (srvs.length>0) {
@@ -540,6 +542,10 @@ export default function Reservas() {
                 )}
               </div>
             </div>
+
+            <SelectorSitio value={sitioId} onChange={setSitioId}
+              labelClassName="text-[#7aafd4] text-xs font-bold uppercase tracking-wide mb-1 block"
+              className="w-full rounded-xl p-3 text-sm text-white" style={{ background:'#1a4a85', border:'1px solid #2e6db4' }} />
 
             <div className="mb-4">
               <label className="text-[#7aafd4] text-xs font-bold uppercase tracking-wide mb-1 block">Servicios</label>

@@ -10,9 +10,13 @@ import Volver from '@/components/Volver'
 type Sitio = {
   id: number; nombre: string; costo: number
   cuando: 'fin_de_mes' | 'al_momento'; predeterminado: boolean; activo: boolean
+  region: string | null; provincia: string | null; comuna: string | null; trayecto: string | null
 }
 
-const VACIO = { nombre: '', costo: '', cuando: 'fin_de_mes', predeterminado: false }
+// Ubicación del sitio: la ficha de cada pasajero la lleva (D.S. 19 art. 34, 2.1 b y 2.2 b)
+const REGIONES = ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso',
+  'Metropolitana', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'La Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes']
+const VACIO = { nombre: '', costo: '', cuando: 'fin_de_mes', predeterminado: false, region: '', provincia: '', comuna: '', trayecto: '' }
 const fmtCLP = (v: number) => `$${Number(v).toLocaleString('es-CL')}`
 
 export default function Sitios() {
@@ -39,6 +43,8 @@ export default function Sitios() {
       costo: Number(form.costo || 0),
       cuando: form.cuando,
       predeterminado: form.predeterminado,
+      region: form.region || null, provincia: form.provincia.trim() || null,
+      comuna: form.comuna.trim() || null, trayecto: form.trayecto.trim() || null,
     }
     const { error: err } = editando
       ? await sb.from('sitios').update(fila).eq('id', editando)
@@ -62,6 +68,7 @@ export default function Sitios() {
     setForm({
       nombre: s.nombre, costo: String(s.costo),
       cuando: s.cuando, predeterminado: s.predeterminado,
+      region: s.region ?? '', provincia: s.provincia ?? '', comuna: s.comuna ?? '', trayecto: s.trayecto ?? '',
     })
   }
 
@@ -77,9 +84,9 @@ export default function Sitios() {
 
       <div className="max-w-lg mx-auto px-5 py-6 flex flex-col gap-4">
         <p className="text-sm text-gray-600">
-          Dónde opera tu empresa y <b>cuánto cobra cada lugar por {j.actividad}</b>. El cuadre del día
-          descuenta eso usando el sitio de ese día, así que no hay que cuadrarlo a mano cuando se sale
-          a otro lado.
+          Dónde opera tu empresa, <b>en qué región y comuna</b>, y cuánto cobra cada lugar por {j.actividad}.
+          La ficha de cada {j.cliente} lleva el lugar de su reserva (lo pide el D.S. 19) y el cuadre del día
+          descuenta lo que cobra el sitio.
         </p>
 
         {error && <p className="bg-[#ffeef0] text-[#c0392b] text-sm rounded-xl px-4 py-2">{error}</p>}
@@ -101,6 +108,9 @@ export default function Sitios() {
                       </span>
                     )}
                   </p>
+                  <p className={`text-xs mt-0.5 ${s.region ? 'text-gray-500' : 'text-amber-700'}`}>
+                    {[s.trayecto, s.comuna, s.region].filter(Boolean).join(' · ') || 'Falta la ubicación'}
+                  </p>
                   <p className="text-gray-500 text-xs mt-0.5">
                     {fmtCLP(s.costo)} por {j.actividad} · {s.cuando === 'fin_de_mes' ? 'se paga a fin de mes' : 'se paga en el día'}
                   </p>
@@ -118,6 +128,25 @@ export default function Sitios() {
           <label className="text-xs text-gray-500 font-semibold">Nombre
             <input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))}
               placeholder="Las Vizcachas" className={campo} />
+          </label>
+
+          <label className="text-xs text-gray-500 font-semibold">Región
+            <select value={form.region} onChange={e => setForm(f => ({ ...f, region: e.target.value }))} className={campo + ' bg-white'}>
+              <option value="">Elige la región</option>
+              {REGIONES.map(x => <option key={x}>{x}</option>)}
+            </select>
+          </label>
+          <div className="flex gap-3">
+            <label className="flex-1 min-w-0 text-xs text-gray-500 font-semibold">Provincia
+              <input value={form.provincia} onChange={e => setForm(f => ({ ...f, provincia: e.target.value }))} placeholder="Cordillera" className={campo} />
+            </label>
+            <label className="flex-1 min-w-0 text-xs text-gray-500 font-semibold">Comuna
+              <input value={form.comuna} onChange={e => setForm(f => ({ ...f, comuna: e.target.value }))} placeholder="San José de Maipo" className={campo} />
+            </label>
+          </div>
+          <label className="text-xs text-gray-500 font-semibold">Lugar exacto o trayecto
+            <input value={form.trayecto} onChange={e => setForm(f => ({ ...f, trayecto: e.target.value }))}
+              placeholder="Río Maipo, de San Alfonso a El Toyo" className={campo} />
           </label>
 
           <div className="flex gap-3">

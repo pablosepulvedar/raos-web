@@ -20,7 +20,7 @@ type Ficha = {
 // Campos de texto de la ficha, en el orden de la norma (4.2.1)
 const TEXTOS: [keyof Ficha, string, string][] = [
   ['descripcion', 'Descripción y objetivos', 'Bajada guiada por rápidos clase III del río…'],
-  ['lugar', 'Lugar (río y tramo)', 'Río Maipo, de San Alfonso a El Toyo'],
+  ['lugar', 'Lugar de referencia (en la ficha del cliente manda el sitio de la reserva, Varios > Sitios)', 'Río Maipo, de San Alfonso a El Toyo'],
   ['temporada', 'Época del año', 'Todo el año; de mayo a agosto según caudal'],
   ['duracion', 'Duración', '1 h en el río, 3 h el programa completo'],
   ['clima', 'Condiciones meteorológicas', 'Agua fría todo el año; en invierno, bajo 10 °C'],

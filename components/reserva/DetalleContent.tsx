@@ -1,5 +1,6 @@
 'use client'
 
+import SelectorSitio from '@/components/reserva/SelectorSitio'
 import { useEffect, useRef, useState } from 'react'
 import { FILTRO_ROL_OPERADOR, May, useJerga } from '@/lib/jerga'
 import { createClient } from '@/lib/supabase-browser'
@@ -58,6 +59,7 @@ export default function DetalleContent({ id, onSave, onDelete, soloPagos }: Prop
   const [telefono, setTelefono] = useState('')
   const [fecha, setFecha] = useState('')
   const [horarioId, setHorarioId] = useState<number|null>(null)
+  const [sitioId, setSitioId] = useState<number|null>(null)
   const [cantidad, setCantidad] = useState('')
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [showHorPk, setShowHorPk] = useState(false)
@@ -128,7 +130,7 @@ export default function DetalleContent({ id, onSave, onDelete, soloPagos }: Prop
     const { data } = await sb.from('reservas').select('*').eq('id', id).single()
     if (data) {
       setNombre(data.nombre||''); setTelefono(String(data.telefono||''))
-      setFecha(data.fecha||''); setHorarioId(data.horario_id??null)
+      setFecha(data.fecha||''); setHorarioId(data.horario_id??null); setSitioId(data.sitio_id??null)
       setCantidad(String(data.cantidad||''))
       setAbono(data.abono != null ? String(data.abono) : '')
       setVolo(data.volo ?? false)
@@ -216,7 +218,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
     setSavingRes(true)
     const { error } = await sb.from('reservas').update({
       nombre:nombre.trim(), telefono:Number(String(telefono).replace(/[^0-9]/g,''))||null,
-      fecha, horario_id:horarioId, cantidad:parseInt(cantidad,10),
+      fecha, horario_id:horarioId, sitio_id:sitioId, cantidad:parseInt(cantidad,10),
       abono: abono !== '' ? parseInt(abono, 10) : null
     }).eq('id', id)
     setSavingRes(false)
@@ -616,6 +618,9 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
               readOnly={!editing} />
           </div>
         </div>
+
+        <SelectorSitio value={sitioId} onChange={setSitioId} disabled={!editing}
+          labelClassName={labelCls} className={`${iCls} w-full`} style={iStyle} />
 
         {/* Horario + Personas + Abono */}
         <div className="flex gap-2 mb-3">
