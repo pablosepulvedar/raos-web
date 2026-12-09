@@ -3,6 +3,9 @@ import { reglasGrado, seguridadMinima } from './rafting.ts'
 
 assert.equal(reglasGrado(null).cupo, 8)
 assert.equal(reglasGrado(4).cupo, 6)
+assert.equal(reglasGrado(3, '16').cupo, 10)
+assert.equal(reglasGrado(3, '15-3').cupo, 8)
+assert.equal(reglasGrado(4, '16').cupo, 6)
 assert.equal(reglasGrado(3).edadMinima, 8)
 assert.equal(reglasGrado(5).edadMinima, 14)
 assert.equal(reglasGrado(4).exigeExperiencia, true)

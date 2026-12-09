@@ -17,7 +17,13 @@ type Ficha = {
   salud: { talla?: string; calzado?: string } | null   // rafting: talla del traje y calzado
 }
 // Rafting: hora de inicio y término de cada salida (NCh2991 4.6.1 e)
-type Descenso = { horario_id: number | null; inicio: string | null; termino: string | null }
+type Seguridad = { tipo: 'kayak' | 'cataraft' | 'balsa'; perfil_id: string | null }
+type Descenso = {
+  horario_id: number | null; inicio: string | null; termino: string | null
+  charla: string | null       // NCh2991 4.6.1 d): charla de seguridad antes de equiparse
+  seguridad: Seguridad[]      // 4.6.3: embarcaciones de seguridad que van
+}
+type CampoDescenso = Partial<Pick<Descenso, 'inicio' | 'termino' | 'charla' | 'seguridad'>>
 type Log = { id: number; evento: string; detalle: string | null; ip: string | null; created_at: string }
 type Persona = {
   id: number; nombre: string; sin_camara: boolean; camara_normal: boolean; camara_360: boolean
@@ -137,6 +143,8 @@ export default function DiaDeVuelo() {
   const [logs, setLogs] = useState<Record<number, Log[]>>({})
   const [pilotos, setPilotos] = useState<Piloto[]>([])
   const [descensos, setDescensos] = useState<Descenso[]>([])
+  // Rafting: tamaño de las balsas (cupo) y lo que el cliente debe traer (va en el WhatsApp)
+  const [config, setConfig] = useState<{ balsa: string; ropa: string | null } | null>(null)
   // QR de las fichas pendientes, uno por pasajero; se recorren con las flechas
   // Pasajero al que se le está eligiendo piloto (modal)
   const [eligePiloto, setEligePiloto] = useState<Persona | null>(null)
@@ -166,13 +174,14 @@ export default function DiaDeVuelo() {
       .order('id', { referencedTable: 'reservas_personas' })
       .order('id', { referencedTable: 'fichas_riesgo' })
     setReservas((data as unknown as Reserva[]) ?? [])
-    const { data: ds } = await sb.from('descensos').select('horario_id, inicio, termino').eq('fecha', hoy())
+    const { data: ds } = await sb.from('descensos').select('horario_id, inicio, termino, charla, seguridad').eq('fecha', hoy())
     setDescensos(ds ?? [])
     setLoading(false)
   }, [sb])
 
   useEffect(() => {
     sb.from('horarios').select('id, horario, grado').then(({ data }) => setHorarios(data ?? []))
+    sb.from('config_rafting').select('balsa, ropa').maybeSingle().then(({ data }) => setConfig(data))
     sb.from('valores').select('id, servicio, monto').eq('pasajero', true).eq('descuento', false).order('id')
       .then(({ data }) => setValores(data ?? []))
     sb.from('metodos_pago').select('id, nombre').eq('activo', true).order('nombre').then(({ data }) => setMetodos(data ?? []))
@@ -229,11 +238,13 @@ export default function DiaDeVuelo() {
     // Un solo link para toda la reserva: cada pasajero elige su nombre de la lista.
     // (Con un link por persona, todos abrían el primero y solo uno alcanzaba a firmar.)
     const cuerpo = [
-      `Hola ${r.nombre}! Antes del vuelo necesitamos que cada pasajero complete su ficha de aceptación de riesgo.`,
+      `Hola ${r.nombre}! Antes de tu ${j.actividad} necesitamos que cada ${j.cliente} complete su ficha de aceptación de riesgo.`,
       '',
       linkGrupo(r),
       '',
-      'Cada pasajero abre el link, elige su nombre de la lista y completa su propia ficha. ¡Nos vemos!',
+      `Cada ${j.cliente} abre el link, elige su nombre de la lista y completa su propia ficha. ¡Nos vemos!`,
+      // NCh2991 4.6.1 c): informar al contratar la ropa y el calzado apropiados
+      ...(rafting && config?.ropa ? ['', `Qué traer: ${config.ropa}`] : []),
     ].join('\n')
     const tel = r.telefono ? String(r.telefono).replace(/\D/g, '') : ''
     abrirWhatsApp(cuerpo, tel)
@@ -358,7 +369,7 @@ export default function DiaDeVuelo() {
                     <span className="flex-1 truncate">{pl.nombre}</span>
                     {rafting && (() => {
                       const h = horarioDe(eligePiloto)
-                      const n = enBalsa(h, pl.id), cupo = reglasGrado(horarios.find(x => x.id === h)?.grado).cupo
+                      const n = enBalsa(h, pl.id), cupo = reglasGrado(horarios.find(x => x.id === h)?.grado, config?.balsa).cupo
                       return <span className={`text-xs ${n >= cupo && !elegido ? 'text-red-600 font-bold' : 'opacity-70'}`}>{n}/{cupo}</span>
                     })()}
                     {elegido && <span>✓</span>}
@@ -440,10 +451,10 @@ export default function DiaDeVuelo() {
         </div>
       )}
       {rafting && <Balsas reservas={reservas} pilotos={pilotos} horarios={horarios} horLabel={horLabel} horaDe={horaDe}
-        descensos={descensos} marcar={(h, campo, hora) => conBloqueo(`des-${h}`, async () => {
+        descensos={descensos} balsa={config?.balsa ?? '14'} marcar={(h, cambio) => conBloqueo(`des-${h}`, async () => {
           const { error } = await sb.from('descensos')
-            .upsert({ fecha: hoy(), horario_id: h, [campo]: hora || null }, { onConflict: 'empresa_id,fecha,horario_id' })
-          if (error) alert(`No se pudo guardar la hora: ${error.message}`)
+            .upsert({ fecha: hoy(), horario_id: h, ...cambio }, { onConflict: 'empresa_id,fecha,horario_id' })
+          if (error) alert(`No se pudo guardar: ${error.message}`)
         })} />}
       {/* Por la hora: el id del horario no sigue el orden del día */}
       {[...reservas].sort((a, b) => horaDe(a.horario_id) - horaDe(b.horario_id)).map(r => {
@@ -715,12 +726,16 @@ const ORDEN_TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
 // Rafting: las balsas de cada salida (un guía = una balsa) según el grado del río del
 // horario: cupo por balsa, embarcaciones de seguridad y edad mínima (NCh2991).
-function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marcar }: {
-  reservas: Reserva[]; pilotos: Piloto[]; horarios: Horario[]
-  descensos: Descenso[]; marcar: (h: number | null, campo: 'inicio' | 'termino', hora: string) => void
+const SEGURIDAD = { kayak: 'Kayak', cataraft: 'Cataraft', balsa: 'Balsa' }
+
+function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, balsa, marcar }: {
+  reservas: Reserva[]; pilotos: Piloto[]; horarios: Horario[]; balsa: string
+  descensos: Descenso[]; marcar: (h: number | null, cambio: CampoDescenso) => void
   horLabel: (id: number | null) => string; horaDe: (id: number | null) => number
 }) {
   const salidas = [...new Set(reservas.map(r => r.horario_id))].sort((a, b) => horaDe(a) - horaDe(b))
+  // Embarcación de seguridad que se está agregando, por salida
+  const [nueva, setNueva] = useState<Record<string, Seguridad>>({})
   return (
     <div className="bg-white rounded-2xl shadow-sm p-4">
       <p className={SECCION}>🛶 Balsas de hoy</p>
@@ -729,11 +744,15 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marc
           const delHorario = reservas.filter(r => r.horario_id === h)
           const gente = delHorario.flatMap(r => r.reservas_personas)
           const grado = horarios.find(x => x.id === h)?.grado ?? null
-          const { cupo, edadMinima } = reglasGrado(grado)
+          const { cupo, edadMinima } = reglasGrado(grado, balsa)
           const porGuia = new Map<string, number>()
           gente.forEach(p => p.perfil_id && porGuia.set(p.perfil_id, (porGuia.get(p.perfil_id) ?? 0) + 1))
           const sin = gente.filter(p => !p.perfil_id).length
+          const d = descensos.find(x => x.horario_id === h)
+          const van = d?.seguridad ?? []
           const seguridad = seguridadMinima(grado, porGuia.size)
+          const clave = String(h)
+          const sel = nueva[clave] ?? { tipo: 'kayak', perfil_id: null }
           // La edad sale de la ficha firmada
           const firmadas = delHorario.flatMap(r => r.fichas_riesgo).filter(f => f.aceptada_at)
           const chicos = firmadas.filter(f => f.edad != null && f.edad < edadMinima)
@@ -741,7 +760,6 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marc
           const tallas = new Map<string, number>()
           firmadas.forEach(f => f.salud?.talla && tallas.set(f.salud.talla, (tallas.get(f.salud.talla) ?? 0) + 1))
           const calzado = firmadas.map(f => f.salud?.calzado).filter(Boolean).sort()
-          const d = descensos.find(x => x.horario_id === h)
           const ahora = () => new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false })
           return (
             <div key={h ?? 'sin'}>
@@ -758,10 +776,10 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marc
               </div>
               {[...porGuia.values()].some(n => n > cupo) && (
                 <p className="text-xs text-red-700 mt-1">
-                  Una balsa pasa de {cupo}: en grado {grado && grado >= 4 ? 'IV o más la norma (NCh2991) permite 6' : 'III la norma (NCh2991) permite 8 (10 con balsa de 16 pies)'} más el guía.
+                  Una balsa pasa de {cupo}: {grado && grado >= 4 ? 'en grado IV o más la norma (NCh2991) permite 6' : `con balsas de ${balsa.replace('-', ' pies, ')}${balsa.includes('-') ? ' pontones' : ' pies'} la norma (NCh2991) permite ${cupo}`} más el guía.
                 </p>
               )}
-              {seguridad > 0 && (
+              {seguridad > van.length && (
                 <p className="text-xs text-amber-800 mt-1">
                   {grado && grado >= 4
                     ? `Grado ${ROMANO[grado]} con ${porGuia.size} ${porGuia.size === 1 ? 'balsa' : 'balsas'}: la norma pide al menos ${seguridad} ${seguridad === 1 ? 'embarcación' : 'embarcaciones'} de seguridad (kayak${grado === 4 ? ', cataraft o balsa' : ' o cataraft'}).`
@@ -774,15 +792,43 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marc
                   {calzado.length > 0 && <> · 👟 {calzado.join(', ')}</>}
                 </p>
               )}
-              {/* NCh2991 4.6.1 e): hora de inicio y término del descenso */}
+              {/* 4.6.3: las embarcaciones de seguridad que van, con quién la lleva */}
+              <div className="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
+                <span className="text-gray-500">Seguridad:</span>
+                {van.map((x, i) => (
+                  <span key={i} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#e8f2ff] text-[#1a4a85] font-semibold">
+                    {SEGURIDAD[x.tipo]}{x.perfil_id && ` · ${pilotos.find(p => p.id === x.perfil_id)?.nombre ?? '?'}`}
+                    <button onClick={() => marcar(h, { seguridad: van.filter((_, j) => j !== i) })} aria-label="Quitar" className="text-gray-400 hover:text-red-600">✕</button>
+                  </span>
+                ))}
+                <select value={sel.tipo} onChange={e => setNueva(n => ({ ...n, [clave]: { ...sel, tipo: e.target.value as Seguridad['tipo'] } }))}
+                  className="border border-gray-200 rounded-lg px-1.5 py-1">
+                  {Object.entries(SEGURIDAD).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                </select>
+                <select value={sel.perfil_id ?? ''} onChange={e => setNueva(n => ({ ...n, [clave]: { ...sel, perfil_id: e.target.value || null } }))}
+                  className="border border-gray-200 rounded-lg px-1.5 py-1 max-w-[8rem]">
+                  <option value="">¿Quién?</option>
+                  {pilotos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                </select>
+                <button onClick={() => marcar(h, { seguridad: [...van, sel] })} className="px-2 py-1 rounded-lg bg-[#1a4a85] text-white font-bold">+</button>
+              </div>
+              {/* 4.6.1 d) charla de seguridad; 4.6.1 e) hora de inicio y término del descenso */}
+              <div className="flex items-center gap-1.5 mt-2 text-xs text-gray-500">
+                Charla
+                {d?.charla
+                  ? <span className="flex-1 text-[#2e9e52] font-bold">✓ dada a las {d.charla.slice(0, 5)}
+                      <button onClick={() => marcar(h, { charla: null })} className="ml-2 text-gray-400 font-normal underline">deshacer</button></span>
+                  : <button type="button" onClick={() => marcar(h, { charla: ahora() })}
+                      className="flex-1 py-1.5 rounded-lg bg-[#ffd700] text-[#0d2b5c] font-bold">🗣 Charla de seguridad dada</button>}
+              </div>
               <div className="flex gap-2 mt-2">
                 {(['inicio', 'termino'] as const).map(c => (
                   <div key={c} className="flex-1 flex items-center gap-1.5 text-xs text-gray-500">
                     {c === 'inicio' ? 'Inicio' : 'Término'}
                     {d?.[c]
-                      ? <input key={d[c]} type="time" defaultValue={d[c]!.slice(0, 5)} onBlur={e => e.target.value !== d[c]!.slice(0, 5) && marcar(h, c, e.target.value)}
+                      ? <input key={d[c]} type="time" defaultValue={d[c]!.slice(0, 5)} onBlur={e => e.target.value !== d[c]!.slice(0, 5) && marcar(h, { [c]: e.target.value || null })}
                           className="flex-1 min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-[#0d2b5c] font-semibold" />
-                      : <button type="button" onClick={() => marcar(h, c, ahora())} disabled={c === 'termino' && !d?.inicio}
+                      : <button type="button" onClick={() => marcar(h, { [c]: ahora() })} disabled={c === 'termino' && !d?.inicio}
                           className="flex-1 py-1.5 rounded-lg bg-[#0d2b5c] text-white font-bold disabled:opacity-30">
                           {c === 'inicio' ? '▶ Empezó' : '■ Terminó'}
                         </button>}
@@ -798,6 +844,8 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marc
           )
         })}
       </div>
+      {/* NCh2991 4.2.4.3 / 4.2.6: archivo de incidentes, accidentes y reclamos */}
+      <a href="/varios/incidentes?nuevo=1" className="block mt-3 text-center text-xs font-bold text-[#c2621a] border border-[#c2621a]/40 rounded-lg py-2">⚠️ Anotar incidente, accidente o reclamo</a>
     </div>
   )
 }

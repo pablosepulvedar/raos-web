@@ -1,10 +1,16 @@
+'use client'
+
 import Link from 'next/link'
 import Volver from '@/components/Volver'
+import { useJerga } from '@/lib/jerga'
 
 const menuItems = [
   { href: '/varios/horarios', icon: '🕒', label: 'Horarios', desc: 'Configuración de horarios' },
   { href: '/varios/valores', icon: '💲', label: 'Valores', desc: 'Configuración de valores' },
   { href: '/varios/roles', icon: '🛡️', label: 'Roles', desc: 'Agregar y gestionar roles' },
+  { href: '/varios/rafting', icon: '🛶', label: 'Rafting', desc: 'Tamaño de las balsas, qué traer y fichas técnicas de los programas', soloRubro: 'rafting' },
+  { href: '/varios/equipos', icon: '🦺', label: 'Equipos', desc: 'Inventario y mantención del equipo' },
+  { href: '/varios/incidentes', icon: '⚠️', label: 'Incidentes y reclamos', desc: 'Archivo de incidentes, accidentes y reclamos' },
   { href: '/varios/sitios', icon: '🏔️', label: 'Sitios', desc: 'Dónde operas y cuánto cobra cada lugar' },
   { href: '/varios/metodos_pago', icon: '💳', label: 'Métodos de pago', desc: 'Formas de pago disponibles' },
   { href: '/varios/pagos', icon: '🔗', label: 'Cobro en línea', desc: 'Conecta Mercado Pago y manda links de pago' },
@@ -14,6 +20,7 @@ const menuItems = [
 ]
 
 export default function Varios() {
+  const j = useJerga()
   return (
     <div className="min-h-screen bg-[#f8f9fa]">
       <header className="bg-[#0d2b5c] px-5 py-5 flex items-center gap-4">
@@ -23,7 +30,7 @@ export default function Varios() {
       </header>
 
       <main className="max-w-lg mx-auto px-5 py-8 flex flex-col gap-3">
-        {menuItems.map((item) => (
+        {menuItems.filter(i => !i.soloRubro || i.soloRubro === j.codigo).map((item) => (
           <Link
             key={item.href}
             href={item.href}

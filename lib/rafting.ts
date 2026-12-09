@@ -3,13 +3,21 @@
 
 export const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V']
 
-export function reglasGrado(grado: number | null | undefined) {
+// Tamaños de balsa de la tabla 4.6.2.2 (config_rafting.balsa)
+export const BALSAS = [
+  { valor: '14', texto: '14 pies' },
+  { valor: '15-3', texto: '15 pies, 3 pontones' },
+  { valor: '15-4', texto: '15 pies, 4 pontones' },
+  { valor: '16', texto: '16 pies' },
+]
+
+export function reglasGrado(grado: number | null | undefined, balsa: string | null = '14') {
   const g = grado ?? 3
   const alto = g >= 4
   return {
     grado: g,
-    // 4.6.2.2: clientes por guía. Grado III: 8 (10 con balsa de 16 pies o 15 de 4 pontones); IV o más: 6
-    cupo: alto ? 6 : 8,
+    // 4.6.2.2: clientes por guía. Grado III: 8, o 10 con balsa de 16 pies o de 15 con 4 pontones; IV o más: 6
+    cupo: alto ? 6 : balsa === '16' || balsa === '15-4' ? 10 : 8,
     // 4.7 b) y c): edad mínima, y desde qué edad no hace falta autorización escrita del tutor
     edadMinima: alto ? 14 : 8,
     edadSinAutorizacion: alto ? 16 : 14,
