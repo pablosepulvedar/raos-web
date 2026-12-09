@@ -4,15 +4,15 @@ import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import {
-  COMO_CONOCIO, FICHA_CHECK, PREVISION, SALUD_ITEMS,
-  fichaTexto, type Idioma, type Salud, type SaludKey,
+  COMO_CONOCIO, FICHA_CHECK, PREVISION, saludItems,
+  fichaTexto, versionFicha, type Idioma, type Salud, type SaludKey,
 } from '@/lib/ficha-texto'
 import { faltantesFicha } from '@/lib/ficha-obligatorios'
 
 type Ficha = {
   empresa: string; registro_sernatur: string | null
   fecha: string; horario: number | null; aceptada_at: string | null
-  nombre: string | null; edad: number | null; nombre_fijo?: boolean
+  nombre: string | null; edad: number | null; nombre_fijo?: boolean; rubro: string | null
 }
 // Un pasajero en el link de la reserva
 type Opcion = { ficha_token: string | null; nombre: string; firmada: boolean; generico: boolean }
@@ -86,6 +86,20 @@ const T = {
   },
 }
 
+// Lo que cambia en rafting (NCh2991): la actividad, la experiencia, saber nadar y la edad mínima
+const RAFTING = {
+  es: {
+    vuelo: 'Bajada', experienciaP: '¿Has hecho rafting antes?', listoTexto: 'Tu ficha quedó registrada. Nos vemos en el río.',
+    nadar: '¿Sabes nadar?', nadarMal: 'Para bajar el río hay que saber nadar (norma NCh2991). Si no sabes, habla con la empresa antes de la bajada.',
+    edadMal: 'Obligatorio. Edad mínima: 8 años (de 8 a 13, con autorización del padre, madre o tutor)', peso: 'Peso (kg, opcional)',
+  },
+  en: {
+    vuelo: 'Descent', experienciaP: 'Have you been rafting before?', listoTexto: 'Your form has been recorded. See you at the river.',
+    nadar: 'Can you swim?', nadarMal: 'You must be able to swim to go rafting (Chilean standard NCh2991). If you cannot, talk to the company before the descent.',
+    edadMal: 'Required. Minimum age: 8 (ages 8 to 13 need a parent or guardian authorisation)', peso: 'Weight (kg, optional)',
+  },
+}
+
 const fmtH = (v: number | null) => {
   if (v == null) return ''
   const s = String(v).padStart(4, '0')
@@ -95,8 +109,10 @@ const fmtH = (v: number | null) => {
 const input = 'w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-white placeholder-white/30 outline-none focus:border-[#ffd700]/60 transition-colors'
 const label = 'block text-[#ffd700] text-xs font-bold mb-2 tracking-wider uppercase'
 
-const saludVacia = () =>
-  Object.fromEntries(SALUD_ITEMS.map(i => [i.key, { si: false, detalle: '' }])) as Salud
+const saludVacia = (rubro?: string | null): Salud => ({
+  ...Object.fromEntries(saludItems(rubro).map(i => [i.key, { si: false, detalle: '' }])),
+  ...(rubro === 'rafting' ? { sabe_nadar: { si: false, detalle: '' } } : {}),
+})
 
 function Marco({ children }: { children: React.ReactNode }) {
   return (
@@ -150,16 +166,20 @@ export default function FichaPublica() {
   const [f, setF] = useState(VACIO)
   const [experiencia, setExperiencia] = useState(false)
   const [prevision, setPrevision] = useState('')
-  const [salud, setSalud] = useState<Salud>(saludVacia)
+  const [salud, setSalud] = useState<Salud>(() => saludVacia())
   const [autorizaImagen, setAutorizaImagen] = useState(false)
   const [comoConocio, setComoConocio] = useState('')
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF(prev => ({ ...prev, [k]: e.target.value }))
-  const setSaludItem = (k: SaludKey, patch: Partial<Salud[SaludKey]>) =>
-    setSalud(prev => ({ ...prev, [k]: { ...prev[k], ...patch } }))
+  const setSaludItem = (k: SaludKey | 'sabe_nadar', patch: Partial<NonNullable<Salud[SaludKey]>>) =>
+    setSalud(prev => ({ ...prev, [k]: { si: false, detalle: '', ...prev[k], ...patch } }))
 
-  const t = T[idioma]
+  const rubro = ficha?.rubro ?? null
+  const rafting = rubro === 'rafting'
+  const t = rafting ? { ...T[idioma], ...RAFTING[idioma] } : T[idioma]
+  // Al saber el rubro, la declaración de salud trae sus preguntas (rafting suma dos)
+  useEffect(() => { setSalud(saludVacia(rubro)) }, [rubro])
   const edad = parseInt(f.edad, 10)
   // Lo elige quien llena la ficha; una edad menor a 18 lo fuerza igual
   const [paraMenor, setParaMenor] = useState(false)
@@ -167,14 +187,14 @@ export default function FichaPublica() {
   const esMenor = paraMenor || edadDeMenor
   // Se marcan en rojo recién después del primer intento de enviar
   const [intento, setIntento] = useState(false)
-  const faltan = faltantesFicha({ ...f, salud, acepta, esMenor })
+  const faltan = faltantesFicha({ ...f, salud, acepta, esMenor, rubro })
   const falta = (k: string) => intento && faltan.includes(k)
   const campo = (k: keyof typeof f, placeholder: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="flex-1 min-w-0">
       <input id={`campo-${k}`} {...extra} placeholder={placeholder} value={f[k]} onChange={set(k)}
         aria-invalid={falta(k)}
         className={`${input} ${falta(k) ? '!border-red-400 ring-1 ring-red-400' : ''}`} />
-      {falta(k) && <p className="text-red-300 text-xs mt-1">{k === 'emergencia_telefono' ? t.telefonoCorto : k === 'peso' ? t.pesoMal : t.obligatorio}</p>}
+      {falta(k) && <p className="text-red-300 text-xs mt-1">{k === 'emergencia_telefono' ? t.telefonoCorto : k === 'peso' ? t.pesoMal : k === 'edad' && rafting ? RAFTING[idioma].edadMal : t.obligatorio}</p>}
     </div>
   )
 
@@ -259,7 +279,7 @@ export default function FichaPublica() {
     return (
       <Marco>
         <div className="text-center py-10">
-          <div className="text-6xl mb-4">🪂</div>
+          <div className="text-6xl mb-4">{rafting ? '🛶' : '🪂'}</div>
           <h1 className="text-[#ffd700] text-2xl font-extrabold mb-2">{t.listoTitulo}</h1>
           <p className="text-[#a8c4e0]">{t.listoTexto}</p>
           {grupo !== null && (
@@ -354,7 +374,7 @@ export default function FichaPublica() {
         {campo('documento', t.documento)}
         <div className="flex gap-3">
           {campo('edad', t.edad, { inputMode: 'numeric' })}
-          {campo('peso', t.peso, { inputMode: 'numeric' })}
+          {campo('peso', rafting ? RAFTING[idioma].peso : t.peso, { inputMode: 'numeric' })}
         </div>
         {campo('nacionalidad', t.nacionalidad)}
         <input className={input} placeholder={t.giftCard} value={f.gift_card} onChange={set('gift_card')} />
@@ -387,6 +407,15 @@ export default function FichaPublica() {
         <span className="text-[#dceeff] text-sm flex-1">{t.experienciaP}</span>
         <SiNo value={experiencia} onChange={setExperiencia} si={t.si} no={t.no} />
       </div>
+      {rafting && (
+        <div id="campo-sabe_nadar" className={`-mt-3 mb-6 rounded-xl ${falta('sabe_nadar') ? 'ring-2 ring-red-400 p-2' : ''}`}>
+          <div className="flex items-center gap-3">
+            <span className="text-[#dceeff] text-sm flex-1">{RAFTING[idioma].nadar}</span>
+            <SiNo value={!!salud.sabe_nadar?.si} onChange={v => setSaludItem('sabe_nadar', { si: v })} si={t.si} no={t.no} />
+          </div>
+          {falta('sabe_nadar') && <p className="text-red-300 text-xs mt-1">{RAFTING[idioma].nadarMal}</p>}
+        </div>
+      )}
 
       {/* 4 */}
       <h2 className={label}>{t.saludT}</h2>
@@ -401,17 +430,17 @@ export default function FichaPublica() {
         ))}
       </div>
       <div className="space-y-3 mb-6">
-        {SALUD_ITEMS.map(item => (
+        {saludItems(rubro).map(item => (
           <div key={item.key}>
             <div className="flex items-start gap-3">
               <span className="text-[#dceeff] text-sm flex-1">{item[idioma]}</span>
-              <SiNo value={salud[item.key].si} onChange={v => setSaludItem(item.key, { si: v })} si={t.si} no={t.no} />
+              <SiNo value={!!salud[item.key]?.si} onChange={v => setSaludItem(item.key, { si: v })} si={t.si} no={t.no} />
             </div>
-            {salud[item.key].si && (
+            {salud[item.key]?.si && (
               <>
                 <input id={`campo-salud_${item.key}`} placeholder={t.detalle}
                   className={`${input} mt-2 ${falta(`salud_${item.key}`) ? '!border-red-400 ring-1 ring-red-400' : ''}`}
-                  value={salud[item.key].detalle}
+                  value={salud[item.key]?.detalle ?? ''}
                   onChange={e => setSaludItem(item.key, { detalle: e.target.value })} />
                 {falta(`salud_${item.key}`) && <p className="text-red-300 text-xs mt-1">{t.obligatorio}</p>}
               </>
@@ -444,7 +473,7 @@ export default function FichaPublica() {
       <h2 className={label}>{t.declaracion}</h2>
       <div className="max-h-64 overflow-y-auto rounded-xl bg-black/20 border border-white/10 p-4 mb-4">
         <p className="text-[#dceeff] text-sm whitespace-pre-line leading-relaxed">
-          {fichaTexto(idioma, ficha.empresa)}
+          {fichaTexto(idioma, ficha.empresa, versionFicha(rubro))}
         </p>
       </div>
 

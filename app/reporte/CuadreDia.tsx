@@ -392,7 +392,7 @@ export default function CuadreDia() {
                     El de siempre{sitios.find(x => x.predeterminado) ? ` (${sitios.find(x => x.predeterminado)!.nombre})` : ''}
                   </option>
                   {sitios.map(x => (
-                    <option key={x.id} value={x.id}>{x.nombre} · {fmtCLP(x.costo)} por vuelo</option>
+                    <option key={x.id} value={x.id}>{x.nombre} · {fmtCLP(x.costo)} por {j.actividad}</option>
                   ))}
                 </select>
                 {sitio && (
@@ -584,7 +584,7 @@ export default function CuadreDia() {
 
             {/* ── Pilotos ── */}
             <div className={sectionCls}>
-              <p className={titleCls}>🪂 {May(j.operador_plural)} del día</p>
+              <p className={titleCls}>{j.codigo === 'rafting' ? '🛶' : '🪂'} {May(j.operador_plural)} del día</p>
               {pilotos.length === 0 ? (
                 <p className="text-gray-400 text-sm text-center py-4">Sin {j.operador_plural} registrados este día</p>
               ) : (
@@ -600,7 +600,7 @@ export default function CuadreDia() {
                         <div className="flex justify-between items-start mb-1">
                           <div>
                             <p className="text-[#0d2b5c] font-bold text-sm">{p.nombre}</p>
-                            <p className="text-[#7aafd4] text-xs">{p.vuelos} vuelo{p.vuelos!==1?'s':''}</p>
+                            <p className="text-[#7aafd4] text-xs">{p.vuelos} {p.vuelos !== 1 ? j.actividad_plural : j.actividad}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-extrabold text-sm" style={{ color:'#7e22ce' }}>{fmtCLP(devenga)}</p>

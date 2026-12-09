@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { May, useJerga } from '@/lib/jerga'
+import { FILTRO_ROL_OPERADOR, May, useJerga } from '@/lib/jerga'
 import { createClient } from '@/lib/supabase-browser'
 import { usePermisos } from '@/lib/permisos'
 import InputMonto from '@/components/InputMonto'
@@ -151,7 +151,7 @@ export default function DetalleContent({ id, onSave, onDelete, soloPagos }: Prop
     setPasajeros((data||[]) as Pasajero[])
   }
   const fetchPilotos = async () => {
-    const { data: roles } = await sb.from('roles').select('id').ilike('nombre','%piloto%')
+    const { data: roles } = await sb.from('roles').select('id').or(FILTRO_ROL_OPERADOR)
     if (!roles?.length) return
     const { data } = await sb.from('perfil_roles').select('perfil_id, perfiles(id, nombre)').in('rol_id', roles.map((r:any)=>r.id))
     if (data) {

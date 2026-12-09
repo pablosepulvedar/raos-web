@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import Volver from '@/components/Volver'
-import { SALUD_ITEMS, fichaTexto, type Idioma, type Salud } from '@/lib/ficha-texto'
+import { SALUD_ITEMS, SALUD_RAFTING, fichaTexto, type Idioma, type Salud } from '@/lib/ficha-texto'
 
 type Ficha = {
   id: number; token: string; aceptada_at: string | null
@@ -130,7 +130,7 @@ export default function FichaFirmada() {
         </div>
 
         <div className="grid grid-cols-4 gap-px">
-          <Campo label="Fecha del vuelo">{f.reservas?.fecha}</Campo>
+          <Campo label="Fecha de la actividad">{f.reservas?.fecha}</Campo>
           <Campo label="Hora">{fmtH(f.reservas?.horario)}</Campo>
           <Campo label="Guía a cargo">{f.reservas_personas?.perfiles?.nombre}</Campo>
           <Campo label="N° Gift Card">{f.gift_card}</Campo>
@@ -167,6 +167,7 @@ export default function FichaFirmada() {
           <Campo label="Declara experiencia anterior en la misma actividad">
             {siNo(f.experiencia_previa)}
           </Campo>
+          {f.salud?.sabe_nadar && <Campo label="Sabe nadar (NCh2991)">{siNo(f.salud.sabe_nadar.si)}</Campo>}
         </div>
 
         <Seccion n={4} titulo="Declaración de salud" />
@@ -176,7 +177,8 @@ export default function FichaFirmada() {
         <div className="overflow-x-auto print:overflow-visible">
         <table className="w-full min-w-[30rem] border-collapse text-sm mt-px">
           <tbody>
-            {SALUD_ITEMS.map(item => {
+            {/* las de rafting, solo si la ficha las trae */}
+            {[...SALUD_ITEMS, ...SALUD_RAFTING.filter(i => f.salud?.[i.key])].map(item => {
               const v = f.salud?.[item.key]
               return (
                 <tr key={item.key}>
@@ -207,7 +209,7 @@ export default function FichaFirmada() {
 
         <Seccion n={5} titulo="Seguros, fotos y aceptación del riesgo" />
         <p className="text-[10.5px] leading-snug whitespace-pre-line text-black border border-gray-300 p-3">
-          {fichaTexto(idioma, empresa)}
+          {fichaTexto(idioma, empresa, f.texto_version)}
         </p>
 
         {f.como_conocio && (

@@ -73,7 +73,7 @@ export default function PorPiloto() {
               <div key={f.id} className="bg-white rounded-2xl p-4 shadow-sm">
                 <div className="flex items-baseline justify-between mb-3">
                   <p className="font-bold text-[#0d2b5c]">{f.nombre}</p>
-                  <p className="text-xs text-gray-500 font-semibold">{f.vuelos} vuelo{f.vuelos === 1 ? '' : 's'}</p>
+                  <p className="text-xs text-gray-500 font-semibold">{f.vuelos} {f.vuelos === 1 ? j.actividad : j.actividad_plural}</p>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div><p className="text-xs text-gray-500">Generó</p><p className="font-bold text-sm text-[#7e22ce]">{fmtCLP(f.genero)}</p></div>

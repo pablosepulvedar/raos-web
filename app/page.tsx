@@ -264,7 +264,7 @@ export default function Home() {
         <div className="flex flex-col gap-3">
           {!cargando && menuItems.map((item) =>
             item.href === '/pilotos'
-              ? { ...item, titulo: May(j.operador_plural), descripcion: `Ver y gestionar pagos de ${j.operador_plural}` }
+              ? { ...item, emoji: j.codigo === 'rafting' ? '🛶' : item.emoji, titulo: May(j.operador_plural), descripcion: `Ver y gestionar pagos de ${j.operador_plural}` }
               : item.href === '/mis-vuelos'
               ? { ...item, descripcion: `Tus ${j.actividad_plural}, los de fuera y tus horas` }
               : item.href === '/reporte'

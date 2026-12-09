@@ -570,7 +570,7 @@ export default function Pilotos() {
                                 <div>
                                   <p className={`font-bold text-sm ${isExpanded||saldado?'text-white':'text-[#0d2b5c]'}`}>{p.nombre}</p>
                                   <p className={`text-xs mt-0.5 ${isExpanded?'text-blue-100':saldado?'text-purple-100':'text-[#7aafd4]'}`}>
-                                    {p.vuelos} vuelo{p.vuelos>1?'s':''}
+                                    {p.vuelos} {p.vuelos>1 ? j.actividad_plural : j.actividad}
                                   </p>
                                   {!isExpanded && p.deuda > 0 && (
                                     <span className="inline-block text-[10px] font-bold mt-1 px-2 py-0.5 rounded-full"
@@ -639,7 +639,7 @@ export default function Pilotos() {
                                 ) : (
                                   <div className="rounded-xl p-2 mb-3 text-center" style={{ background:'#fff3cd' }}>
                                     <p className="text-xs font-semibold" style={{ color:'#856404' }}>
-                                      Límite alcanzado ({p.vuelos} vuelo{p.vuelos>1?'s':''})
+                                      Límite alcanzado ({p.vuelos} {p.vuelos>1 ? j.actividad_plural : j.actividad})
                                     </p>
                                   </div>
                                 )}

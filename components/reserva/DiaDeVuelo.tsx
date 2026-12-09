@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { May, useJerga, type Jerga } from '@/lib/jerga'
+import { FILTRO_ROL_OPERADOR, May, useJerga, type Jerga } from '@/lib/jerga'
 import { createClient } from '@/lib/supabase-browser'
 import QRCode from 'qrcode'
 import { HandCoins } from 'lucide-react'
@@ -112,8 +112,18 @@ const Parapente = () => (
   </svg>
 )
 
+// Rafting: cada guía lleva una balsa. NCh2991 4.6.2.2: máximo 8 clientes por guía en
+// grado III con balsa de 14-15 pies (10 con 16 pies; 6 en grado IV o más), y 4.6.2.1:
+// mínimo dos balsas o una embarcación de seguridad.
+// ponytail: cupo fijo de grado III; si una empresa baja grado IV, hacerlo configurable.
+const CUPO_BALSA = 8
+const Remo = () => <span aria-hidden className="text-base leading-none">🛶</span>
+
 export default function DiaDeVuelo() {
   const j = useJerga()
+  const rafting = j.codigo === 'rafting'
+  const Icono = rafting ? Remo : Parapente
+  const emoji = rafting ? '🛶' : '🪂'
   const router = useRouter()
   const sb = useRef(createClient()).current
   const [reservas, setReservas] = useState<Reserva[]>([])
@@ -162,8 +172,8 @@ export default function DiaDeVuelo() {
     sb.from('valores').select('id, servicio, monto').eq('pasajero', true).eq('descuento', false).order('id')
       .then(({ data }) => setValores(data ?? []))
     sb.from('metodos_pago').select('id, nombre').eq('activo', true).order('nombre').then(({ data }) => setMetodos(data ?? []))
-    // Igual que el detalle de la reserva: los que tienen un rol "piloto"
-    sb.from('roles').select('id').ilike('nombre', '%piloto%').then(async ({ data: roles }) => {
+    // Igual que el detalle de la reserva: los que tienen el rol del operador (piloto, guía...)
+    sb.from('roles').select('id').or(FILTRO_ROL_OPERADOR).then(async ({ data: roles }) => {
       if (!roles?.length) return
       const { data } = await sb.from('perfil_roles').select('perfiles(id, nombre)').in('rol_id', roles.map(r => r.id))
       const map = new Map<string, Piloto>()
@@ -175,6 +185,12 @@ export default function DiaDeVuelo() {
     const t = setInterval(cargar, 15000)
     return () => clearInterval(t)
   }, [sb, cargar])
+
+  // Cuántos lleva cada guía en cada salida (horario): en rafting, la balsa
+  const enBalsa = (horario: number | null, guia: string) => reservas
+    .filter(x => x.horario_id === horario)
+    .reduce((n, x) => n + x.reservas_personas.filter(p => p.perfil_id === guia).length, 0)
+  const horarioDe = (p: Persona) => reservas.find(x => x.reservas_personas.some(y => y.id === p.id))?.horario_id ?? null
 
   const horaDe = (id: number | null) => horarios.find(x => x.id === id)?.horario ?? 9999
   const horLabel = (id: number | null) => {
@@ -334,8 +350,12 @@ export default function DiaDeVuelo() {
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold ${
                       elegido ? 'bg-[#2e9e52] text-white' : 'bg-gray-50 text-[#0d2b5c] hover:bg-blue-50'}`}>
-                    <Parapente />
+                    <Icono />
                     <span className="flex-1 truncate">{pl.nombre}</span>
+                    {rafting && (() => {
+                      const n = enBalsa(horarioDe(eligePiloto), pl.id)
+                      return <span className={`text-xs ${n >= CUPO_BALSA && !elegido ? 'text-red-600 font-bold' : 'opacity-70'}`}>{n}/{CUPO_BALSA}</span>
+                    })()}
                     {elegido && <span>✓</span>}
                   </button>
                 )
@@ -414,6 +434,7 @@ export default function DiaDeVuelo() {
           </div>
         </div>
       )}
+      {rafting && <Balsas reservas={reservas} pilotos={pilotos} horLabel={horLabel} horaDe={horaDe} />}
       {/* Por la hora: el id del horario no sigue el orden del día */}
       {[...reservas].sort((a, b) => horaDe(a.horario_id) - horaDe(b.horario_id)).map(r => {
         const etapas = pasos(r, j)
@@ -649,7 +670,7 @@ export default function DiaDeVuelo() {
                             title={p.perfil_id ? `${May(j.operador)}: ${pilotos.find(pl => pl.id === p.perfil_id)?.nombre ?? ''}` : `Asignar ${j.operador}`}
                             aria-label={`${May(j.operador)} de ${p.nombre}`}
                             className={`${CUADRADO} ${p.perfil_id ? 'bg-[#2e9e52] text-white' : 'bg-gray-100 text-gray-500'}`}>
-                            <Parapente />
+                            <Icono />
                           </button>
                         </div>
                         </div>
@@ -664,7 +685,7 @@ export default function DiaDeVuelo() {
                     disabled={ocupado === `volo-${r.id}`}
                     className={`flex-1 py-3 rounded-xl font-bold text-sm disabled:opacity-60 ${
                       r.volo ? 'bg-[#9b59b6] text-white' : 'bg-[#0d2b5c] text-white'}`}>
-                    {r.volo ? `🪂 ${May(j.realizado)} — desmarcar` : `🪂 Marcar como ${j.realizado}`}
+                    {r.volo ? `${emoji} ${May(j.realizado)} — desmarcar` : `${emoji} Marcar como ${j.realizado}`}
                   </button>
                   <button onClick={() => setModal({ id: r.id, soloPagos: false })}
                     className="px-4 py-3 rounded-xl bg-white border-2 border-[#2e6db4] text-[#2e6db4] font-bold text-sm shadow-sm hover:bg-blue-50 active:scale-95 transition">
@@ -677,5 +698,45 @@ export default function DiaDeVuelo() {
         )
       })}
     </main>
+  )
+}
+
+// Rafting: las balsas de cada salida (un guía = una balsa), con su cupo y lo que falta asignar
+function Balsas({ reservas, pilotos, horLabel, horaDe }: {
+  reservas: Reserva[]; pilotos: Piloto[]
+  horLabel: (id: number | null) => string; horaDe: (id: number | null) => number
+}) {
+  const salidas = [...new Set(reservas.map(r => r.horario_id))].sort((a, b) => horaDe(a) - horaDe(b))
+  return (
+    <div className="bg-white rounded-2xl shadow-sm p-4">
+      <p className={SECCION}>🛶 Balsas de hoy</p>
+      <div className="space-y-3">
+        {salidas.map(h => {
+          const gente = reservas.filter(r => r.horario_id === h).flatMap(r => r.reservas_personas)
+          const porGuia = new Map<string, number>()
+          gente.forEach(p => p.perfil_id && porGuia.set(p.perfil_id, (porGuia.get(p.perfil_id) ?? 0) + 1))
+          const sin = gente.filter(p => !p.perfil_id).length
+          return (
+            <div key={h ?? 'sin'}>
+              <p className="text-sm font-bold text-[#0d2b5c]">{horLabel(h)} · {gente.length} {gente.length === 1 ? 'persona' : 'personas'}</p>
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {[...porGuia].map(([id, n]) => (
+                  <span key={id} className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${n > CUPO_BALSA ? 'bg-red-100 text-red-700' : 'bg-[#e6f4ea] text-[#2e9e52]'}`}>
+                    {pilotos.find(p => p.id === id)?.nombre ?? 'Guía'}: {n}/{CUPO_BALSA}
+                  </span>
+                ))}
+                {sin > 0 && <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800">Sin balsa: {sin}</span>}
+              </div>
+              {[...porGuia.values()].some(n => n > CUPO_BALSA) && (
+                <p className="text-xs text-red-700 mt-1">Una balsa pasa de {CUPO_BALSA}: la norma (NCh2991) permite 8 más el guía en grado III (10 con balsa de 16 pies) y 6 en grado IV o más.</p>
+              )}
+              {porGuia.size === 1 && (
+                <p className="text-xs text-amber-800 mt-1">Una sola balsa: la norma pide mínimo dos, o una embarcación de seguridad (kayak, cataraft u otra balsa).</p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
   )
 }
