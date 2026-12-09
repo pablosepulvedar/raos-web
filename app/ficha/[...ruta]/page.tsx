@@ -14,13 +14,15 @@ type Ficha = {
   empresa: string; registro_sernatur: string | null
   fecha: string; horario: number | null; aceptada_at: string | null
   nombre: string | null; edad: number | null; nombre_fijo?: boolean; rubro: string | null; grado: number | null
+  // D.S. 19 art. 34, 2.2 b): de la ficha técnica del servicio de la reserva
+  programa?: string | null; lugar?: string | null; duracion?: string | null
 }
 // Un pasajero en el link de la reserva
 type Opcion = { ficha_token: string | null; nombre: string; firmada: boolean; generico: boolean }
 
 const T = {
   es: {
-    titulo: 'Ficha de inscripción y aceptación del riesgo', vuelo: 'Vuelo',
+    titulo: 'Ficha de inscripción y aceptación del riesgo', vuelo: 'Vuelo', programa: 'Programa', lugar: 'Lugar y trayecto', duracion: 'Duración estimada',
     datos: '1. Datos personales', nombre: 'Nombre y apellido', documento: 'RUT o pasaporte',
     edad: 'Edad', peso: 'Peso (kg)', nacionalidad: 'Nacionalidad', giftCard: 'N° Gift Card (si tienes)',
     urgencia: '2. Contacto en caso de urgencia', eNombre: 'Nombre y apellido',
@@ -53,7 +55,7 @@ const T = {
     pesoMal: 'Obligatorio: tu peso en kilos, sin decimales',
   },
   en: {
-    titulo: 'Registration and risk acceptance form', vuelo: 'Flight',
+    titulo: 'Registration and risk acceptance form', vuelo: 'Flight', programa: 'Programme', lugar: 'Place and route', duracion: 'Estimated duration',
     datos: '1. Personal details', nombre: 'Full name', documento: 'ID or passport',
     edad: 'Age', peso: 'Weight (kg)', nacionalidad: 'Nationality', giftCard: 'Gift card no. (if you have one)',
     urgencia: '2. Emergency contact', eNombre: 'Full name',
@@ -355,6 +357,12 @@ export default function FichaPublica() {
       <p className="text-[#a8c4e0] text-sm mt-1">
         {ficha.empresa} · {t.vuelo} {ficha.fecha} {fmtH(ficha.horario)}{gradoTxt}
       </p>
+      {(ficha.programa || ficha.lugar || ficha.duracion) && (
+        <p className="text-[#a8c4e0] text-xs mt-1 leading-relaxed">
+          {[ficha.programa && `${t.programa}: ${ficha.programa}`, ficha.lugar && `${t.lugar}: ${ficha.lugar}`,
+            ficha.duracion && `${t.duracion}: ${ficha.duracion}`].filter(Boolean).join(' · ')}
+        </p>
+      )}
       {ficha.registro_sernatur && (
         <p className="text-[#a8c4e0]/60 text-xs mt-0.5 mb-6">
           N° Registro Sernatur {ficha.registro_sernatur}

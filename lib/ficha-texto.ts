@@ -75,6 +75,7 @@ export const FICHA_CHECK: Record<Idioma, string> = {
 export const SALUD_ITEMS = [
   { key: 'alergias', es: 'Declara alergias', en: 'Declares allergies' },
   { key: 'medicamentos', es: 'Declara medicamentos contraindicados', en: 'Declares contraindicated medication' },
+  { key: 'regimen', es: 'Régimen alimentario especial', en: 'Special diet' },  // D.S. 19 art. 34, 2.2 e)
   { key: 'enfermedades', es: 'Enfermedades o dolencias', en: 'Illnesses or ailments' },
   { key: 'operaciones', es: 'Operaciones o lesiones recientes', en: 'Recent surgery or injuries' },
   { key: 'embarazo', es: 'Embarazo', en: 'Pregnancy' },

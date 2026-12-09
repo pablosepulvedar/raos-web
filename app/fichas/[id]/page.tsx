@@ -20,7 +20,11 @@ type Ficha = {
   reservas: { nombre: string; fecha: string; horario: number | null } | null
   empresas: { nombre: string; registro_sernatur: string | null } | null
   // el piloto asignado al pasajero de esta ficha
-  reservas_personas: { perfiles: { nombre: string } | null } | null
+  reservas_personas: { perfiles: { nombre: string; rut: string | null } | null } | null
+  reserva_id: number
+  // D.S. 19 art. 34, 2.2 b): de la ficha técnica del servicio, y la hora en que terminó la salida
+  programa?: { programa: string; lugar: string | null; duracion: string | null } | null
+  llegada?: string | null
 }
 
 const fmtH = (v?: number | null) => {
@@ -84,13 +88,21 @@ export default function FichaFirmada() {
 
   useEffect(() => {
     sb.from('fichas_riesgo')
-      .select('*, empresas(nombre, registro_sernatur), reservas_personas(perfiles(nombre))')
+      .select('*, empresas(nombre, registro_sernatur), reservas_personas(perfiles(nombre, rut))')
       .eq('id', id)
       .maybeSingle()
       .then(async ({ data }) => {
         if (!data) return setNoHay(true)
-        const { data: rs } = await sb.rpc('reserva_de_fichas', { p_ids: [data.id] })
-        setF({ ...data, reservas: rs?.[0] ?? null } as unknown as Ficha)
+        const [{ data: rs }, { data: pr }, { data: res }] = await Promise.all([
+          sb.rpc('reserva_de_fichas', { p_ids: [data.id] }),
+          sb.rpc('programa_de_reserva', { p_reserva: data.reserva_id }),
+          sb.from('reservas').select('fecha, horario_id').eq('id', data.reserva_id).maybeSingle(),
+        ])
+        // Hora de llegada: la que marcó el guía al terminar la salida (Hoy), si la hay
+        const { data: d } = res
+          ? await sb.from('descensos').select('termino').eq('fecha', res.fecha).filter('horario_id', res.horario_id == null ? 'is' : 'eq', res.horario_id).maybeSingle()
+          : { data: null }
+        setF({ ...data, reservas: rs?.[0] ?? null, programa: pr?.[0] ?? null, llegada: d?.termino?.slice(0, 5) ?? null } as unknown as Ficha)
       })
   }, [sb, id])
 
@@ -131,9 +143,18 @@ export default function FichaFirmada() {
 
         <div className="grid grid-cols-4 gap-px">
           <Campo label="Fecha de la actividad">{f.reservas?.fecha}</Campo>
-          <Campo label="Hora">{fmtH(f.reservas?.horario)}</Campo>
-          <Campo label="Guía a cargo">{f.reservas_personas?.perfiles?.nombre}</Campo>
+          <Campo label="Hora de salida">{fmtH(f.reservas?.horario)}</Campo>
+          <Campo label="Hora de llegada">{f.llegada}</Campo>
           <Campo label="N° Gift Card">{f.gift_card}</Campo>
+        </div>
+        <div className="grid grid-cols-3 gap-px mt-px">
+          <Campo label="Actividad o programa">{f.programa?.programa}</Campo>
+          <Campo label="Lugar y trayecto">{f.programa?.lugar}</Campo>
+          <Campo label="Duración estimada">{f.programa?.duracion}</Campo>
+        </div>
+        <div className="grid grid-cols-2 gap-px mt-px">
+          <Campo label="Guía a cargo">{f.reservas_personas?.perfiles?.nombre}</Campo>
+          <Campo label="RUT del guía">{f.reservas_personas?.perfiles?.rut}</Campo>
         </div>
 
         <Seccion n={1} titulo={esMenor ? 'Datos personales — participante menor de edad' : 'Datos personales'} />
@@ -178,8 +199,8 @@ export default function FichaFirmada() {
         <div className="overflow-x-auto print:overflow-visible">
         <table className="w-full min-w-[30rem] border-collapse text-sm mt-px">
           <tbody>
-            {/* las de rafting, solo si la ficha las trae */}
-            {[...SALUD_ITEMS, ...SALUD_RAFTING.filter(i => f.salud?.[i.key])].map(item => {
+            {/* las de rafting y régimen (desde dic-2026), solo si la ficha las trae */}
+            {[...SALUD_ITEMS.filter(i => i.key !== 'regimen' || f.salud?.regimen), ...SALUD_RAFTING.filter(i => f.salud?.[i.key])].map(item => {
               const v = f.salud?.[item.key]
               return (
                 <tr key={item.key}>
