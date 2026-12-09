@@ -8,11 +8,12 @@ import {
   fichaTexto, versionFicha, type Idioma, type Salud, type SaludKey,
 } from '@/lib/ficha-texto'
 import { faltantesFicha } from '@/lib/ficha-obligatorios'
+import { ROMANO, reglasGrado } from '@/lib/rafting'
 
 type Ficha = {
   empresa: string; registro_sernatur: string | null
   fecha: string; horario: number | null; aceptada_at: string | null
-  nombre: string | null; edad: number | null; nombre_fijo?: boolean; rubro: string | null
+  nombre: string | null; edad: number | null; nombre_fijo?: boolean; rubro: string | null; grado: number | null
 }
 // Un pasajero en el link de la reserva
 type Opcion = { ficha_token: string | null; nombre: string; firmada: boolean; generico: boolean }
@@ -92,11 +93,15 @@ const RAFTING = {
     vuelo: 'Bajada', experienciaP: '¿Has hecho rafting antes?', listoTexto: 'Tu ficha quedó registrada. Nos vemos en el río.',
     nadar: '¿Sabes nadar?', nadarMal: 'Para bajar el río hay que saber nadar (norma NCh2991). Si no sabes, habla con la empresa antes de la bajada.',
     edadMal: 'Obligatorio. Edad mínima: 8 años (de 8 a 13, con autorización del padre, madre o tutor)', peso: 'Peso (kg, opcional)',
+    grado: 'Grado', edadMalAlto: 'Obligatorio. En un río de grado IV o más la edad mínima es 14 años (14 y 15, con autorización del padre, madre o tutor)',
+    experienciaAlta: '¿Has bajado antes ríos de grado III?', experienciaMal: 'En un río de grado IV o más hay que tener experiencia en ríos de grado III (norma NCh2991). Si no la tienes, habla con la empresa.',
   },
   en: {
     vuelo: 'Descent', experienciaP: 'Have you been rafting before?', listoTexto: 'Your form has been recorded. See you at the river.',
     nadar: 'Can you swim?', nadarMal: 'You must be able to swim to go rafting (Chilean standard NCh2991). If you cannot, talk to the company before the descent.',
     edadMal: 'Required. Minimum age: 8 (ages 8 to 13 need a parent or guardian authorisation)', peso: 'Weight (kg, optional)',
+    grado: 'Class', edadMalAlto: 'Required. On class IV rivers or above the minimum age is 14 (ages 14 and 15 need a parent or guardian authorisation)',
+    experienciaAlta: 'Have you rafted class III rivers before?', experienciaMal: 'Class IV rivers or above require previous class III experience (Chilean standard NCh2991). If you do not have it, talk to the company.',
   },
 }
 
@@ -177,7 +182,11 @@ export default function FichaPublica() {
 
   const rubro = ficha?.rubro ?? null
   const rafting = rubro === 'rafting'
-  const t = rafting ? { ...T[idioma], ...RAFTING[idioma] } : T[idioma]
+  const grado = ficha?.grado ?? null
+  const alto = rafting && reglasGrado(grado).exigeExperiencia
+  const t = rafting ? { ...T[idioma], ...RAFTING[idioma], ...(alto ? { experienciaP: RAFTING[idioma].experienciaAlta } : {}) } : T[idioma]
+  // En la cabecera: "Bajada 2026-12-10 12:00 · Grado IV"
+  const gradoTxt = rafting && grado ? ` · ${RAFTING[idioma].grado} ${ROMANO[grado]}` : ''
   // Al saber el rubro, la declaración de salud trae sus preguntas (rafting suma dos)
   useEffect(() => { setSalud(saludVacia(rubro)) }, [rubro])
   const edad = parseInt(f.edad, 10)
@@ -187,14 +196,14 @@ export default function FichaPublica() {
   const esMenor = paraMenor || edadDeMenor
   // Se marcan en rojo recién después del primer intento de enviar
   const [intento, setIntento] = useState(false)
-  const faltan = faltantesFicha({ ...f, salud, acepta, esMenor, rubro })
+  const faltan = faltantesFicha({ ...f, salud, acepta, esMenor, rubro, grado, experiencia_previa: experiencia })
   const falta = (k: string) => intento && faltan.includes(k)
   const campo = (k: keyof typeof f, placeholder: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="flex-1 min-w-0">
       <input id={`campo-${k}`} {...extra} placeholder={placeholder} value={f[k]} onChange={set(k)}
         aria-invalid={falta(k)}
         className={`${input} ${falta(k) ? '!border-red-400 ring-1 ring-red-400' : ''}`} />
-      {falta(k) && <p className="text-red-300 text-xs mt-1">{k === 'emergencia_telefono' ? t.telefonoCorto : k === 'peso' ? t.pesoMal : k === 'edad' && rafting ? RAFTING[idioma].edadMal : t.obligatorio}</p>}
+      {falta(k) && <p className="text-red-300 text-xs mt-1">{k === 'emergencia_telefono' ? t.telefonoCorto : k === 'peso' ? t.pesoMal : k === 'edad' && rafting ? (alto ? RAFTING[idioma].edadMalAlto : RAFTING[idioma].edadMal) : t.obligatorio}</p>}
     </div>
   )
 
@@ -305,7 +314,7 @@ export default function FichaPublica() {
           ))}
         </div>
         <h1 className="text-[#ffd700] text-xl font-extrabold leading-snug">{t.titulo}</h1>
-        <p className="text-[#a8c4e0] text-sm mt-1 mb-6">{ficha.empresa} · {t.vuelo} {ficha.fecha} {fmtH(ficha.horario)}</p>
+        <p className="text-[#a8c4e0] text-sm mt-1 mb-6">{ficha.empresa} · {t.vuelo} {ficha.fecha} {fmtH(ficha.horario)}{gradoTxt}</p>
         <h2 className={label}>{t.quienEres}</h2>
         <p className="text-[#dceeff] text-sm mb-4">{t.eligeNombre}</p>
         {!pendientes.length && <p className="text-[#ffd700] text-sm mb-3">{t.todasFirmadas}</p>}
@@ -342,7 +351,7 @@ export default function FichaPublica() {
 
       <h1 className="text-[#ffd700] text-xl font-extrabold leading-snug">{t.titulo}</h1>
       <p className="text-[#a8c4e0] text-sm mt-1">
-        {ficha.empresa} · {t.vuelo} {ficha.fecha} {fmtH(ficha.horario)}
+        {ficha.empresa} · {t.vuelo} {ficha.fecha} {fmtH(ficha.horario)}{gradoTxt}
       </p>
       {ficha.registro_sernatur && (
         <p className="text-[#a8c4e0]/60 text-xs mt-0.5 mb-6">
@@ -403,10 +412,11 @@ export default function FichaPublica() {
 
       {/* 3 */}
       <h2 className={label}>{t.experiencia}</h2>
-      <div className="flex items-center gap-3 mb-6">
+      <div id="campo-experiencia" className={`flex items-center gap-3 mb-6 rounded-xl ${falta('experiencia') ? 'ring-2 ring-red-400 p-2' : ''}`}>
         <span className="text-[#dceeff] text-sm flex-1">{t.experienciaP}</span>
         <SiNo value={experiencia} onChange={setExperiencia} si={t.si} no={t.no} />
       </div>
+      {falta('experiencia') && <p className="text-red-300 text-xs -mt-5 mb-6">{RAFTING[idioma].experienciaMal}</p>}
       {rafting && (
         <div id="campo-sabe_nadar" className={`-mt-3 mb-6 rounded-xl ${falta('sabe_nadar') ? 'ring-2 ring-red-400 p-2' : ''}`}>
           <div className="flex items-center gap-3">

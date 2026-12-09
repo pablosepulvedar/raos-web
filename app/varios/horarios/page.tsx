@@ -4,10 +4,12 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import Volver from '@/components/Volver'
+import { useJerga } from '@/lib/jerga'
+import { ROMANO, reglasGrado } from '@/lib/rafting'
 
 const supabase = createClient()
 
-type Horario = { id: number; horario: number; created_at: string }
+type Horario = { id: number; horario: number; created_at: string; grado: number | null }
 
 const formatHorario = (value: number) => {
   const s = String(value).padStart(4, '0')
@@ -15,6 +17,9 @@ const formatHorario = (value: number) => {
 }
 
 export default function Horarios() {
+  // En rafting cada horario lleva el grado del río de esa salida (NCh2991)
+  const rafting = useJerga().codigo === 'rafting'
+  const [grado, setGrado] = useState<number | null>(3)
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [hour, setHour] = useState('12')
   const [minute, setMinute] = useState('00')
@@ -33,7 +38,7 @@ export default function Horarios() {
 
   useEffect(() => { fetchHorarios() }, [])
 
-  const resetForm = () => { setHour('12'); setMinute('00'); setEditingId(null); setError(null) }
+  const resetForm = () => { setHour('12'); setMinute('00'); setGrado(3); setEditingId(null); setError(null) }
 
   const saveHorario = async () => {
     setError(null)
@@ -43,14 +48,15 @@ export default function Horarios() {
       return setError('Ingresa una hora válida (00-23) y minutos (00-59)')
     }
     const horarioInt = Number(`${h}${m}`)
+    const datos: { horario: number; grado?: number | null } = rafting ? { horario: horarioInt, grado } : { horario: horarioInt }
     setSaving(true)
     try {
       if (editingId) {
-        const { error } = await supabase.from('horarios').update({ horario: horarioInt }).eq('id', editingId)
+        const { error } = await supabase.from('horarios').update(datos).eq('id', editingId)
         if (error) throw error
         setSuccess('Horario actualizado correctamente')
       } else {
-        const { error } = await supabase.from('horarios').insert({ horario: horarioInt })
+        const { error } = await supabase.from('horarios').insert(datos)
         if (error) throw error
         setSuccess('Horario agregado correctamente')
       }
@@ -104,7 +110,14 @@ export default function Horarios() {
               {horarios.map((item) => (
                 <div key={item.id} className="bg-white border border-[#d4e6f5] rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <p className="text-[#0d2b5c] font-bold text-xl tabular-nums">{formatHorario(item.horario)}</p>
+                    <p className="text-[#0d2b5c] font-bold text-xl tabular-nums">
+                      {formatHorario(item.horario)}
+                      {rafting && (
+                        <span className="ml-2 text-sm font-semibold text-[#2e6db4]">
+                          {item.grado ? `Grado ${ROMANO[item.grado]}` : 'Grado sin definir'}
+                        </span>
+                      )}
+                    </p>
                     <p className="text-gray-400 text-xs mt-1">
                       Creado: {item.created_at ? new Date(item.created_at).toLocaleString('es-CL') : '---'}
                     </p>
@@ -115,6 +128,7 @@ export default function Horarios() {
                         const raw = String(item.horario).padStart(4, '0')
                         setHour(raw.slice(0, 2))
                         setMinute(raw.slice(2))
+                        setGrado(item.grado)
                         setEditingId(item.id)
                         setError(null)
                       }}
@@ -164,6 +178,28 @@ export default function Horarios() {
               />
             </div>
           </div>
+          {rafting && (
+            <div className="mb-4">
+              <label className="block text-[#1e5a96] font-bold text-sm mb-1">Grado del río</label>
+              <div className="grid grid-cols-5 gap-1.5">
+                {[1, 2, 3, 4, 5].map(g => (
+                  <button key={g} type="button" onClick={() => setGrado(g)}
+                    className={`py-2.5 rounded-lg font-bold text-sm ${grado === g ? 'bg-[#2e6db4] text-white' : 'bg-[#eef4fb] text-[#0d2b5c]'}`}>
+                    {ROMANO[g]}
+                  </button>
+                ))}
+              </div>
+              {(() => {
+                const r = reglasGrado(grado)
+                return (
+                  <p className="text-xs text-gray-500 mt-2">
+                    Según NCh2991: hasta {r.cupo} por balsa más el guía, edad mínima {r.edadMinima} años
+                    {r.exigeExperiencia ? ', experiencia en ríos grado III y embarcaciones de seguridad según la cantidad de balsas' : ', y mínimo dos balsas o una embarcación de seguridad'}.
+                  </p>
+                )
+              })()}
+            </div>
+          )}
           <button
             onClick={saveHorario}
             disabled={saving}

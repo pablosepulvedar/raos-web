@@ -57,10 +57,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Ficha no encontrada' }, { status: 404 })
   }
   const rubro = fichas[0].rubro as string | null
+  const grado = fichas[0].grado as number | null
   const FICHA_VERSION = versionFicha(rubro)
 
   // Lo mismo que exige el formulario: el navegador no es de fiar
-  const faltan = faltantesFicha({ ...b, rubro, esMenor: Number(b.edad) < 18 || !!String(b.tutor_nombre ?? '').trim() })
+  const faltan = faltantesFicha({ ...b, rubro, grado, experiencia_previa: !!b.experiencia_previa, esMenor: Number(b.edad) < 18 || !!String(b.tutor_nombre ?? '').trim() })
   if (faltan.length) {
     await log('error', `Faltan: ${faltan.join(', ')}`)
     return NextResponse.json({ error: 'Faltan datos obligatorios', faltan }, { status: 400 })
