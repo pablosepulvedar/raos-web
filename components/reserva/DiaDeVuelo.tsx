@@ -14,7 +14,10 @@ import InputMonto, { conMiles } from '@/components/InputMonto'
 type Ficha = {
   id: number; token: string; nombre: string | null; aceptada_at: string | null
   persona_id: number | null; ip: string | null; edad: number | null
+  salud: { talla?: string; calzado?: string } | null   // rafting: talla del traje y calzado
 }
+// Rafting: hora de inicio y término de cada salida (NCh2991 4.6.1 e)
+type Descenso = { horario_id: number | null; inicio: string | null; termino: string | null }
 type Log = { id: number; evento: string; detalle: string | null; ip: string | null; created_at: string }
 type Persona = {
   id: number; nombre: string; sin_camara: boolean; camara_normal: boolean; camara_360: boolean
@@ -133,6 +136,7 @@ export default function DiaDeVuelo() {
   const [copiado, setCopiado] = useState<string | null>(null)
   const [logs, setLogs] = useState<Record<number, Log[]>>({})
   const [pilotos, setPilotos] = useState<Piloto[]>([])
+  const [descensos, setDescensos] = useState<Descenso[]>([])
   // QR de las fichas pendientes, uno por pasajero; se recorren con las flechas
   // Pasajero al que se le está eligiendo piloto (modal)
   const [eligePiloto, setEligePiloto] = useState<Persona | null>(null)
@@ -153,7 +157,7 @@ export default function DiaDeVuelo() {
       .from('reservas')
       .select(`id, nombre, telefono, cantidad, horario_id, volo, abono, ficha_token,
                reservas_personas(id, nombre, sin_camara, camara_normal, camara_360, perfil_id, cumpleanero, camara_promo),
-               fichas_riesgo(id, token, nombre, aceptada_at, persona_id, ip, edad),
+               fichas_riesgo(id, token, nombre, aceptada_at, persona_id, ip, edad, salud),
                reserva_servicios(id, valores(monto, descuento)),
                reserva_pagos(id, monto, metodos_pago(nombre))`)
       .eq('fecha', hoy())
@@ -162,6 +166,8 @@ export default function DiaDeVuelo() {
       .order('id', { referencedTable: 'reservas_personas' })
       .order('id', { referencedTable: 'fichas_riesgo' })
     setReservas((data as unknown as Reserva[]) ?? [])
+    const { data: ds } = await sb.from('descensos').select('horario_id, inicio, termino').eq('fecha', hoy())
+    setDescensos(ds ?? [])
     setLoading(false)
   }, [sb])
 
@@ -433,7 +439,12 @@ export default function DiaDeVuelo() {
           </div>
         </div>
       )}
-      {rafting && <Balsas reservas={reservas} pilotos={pilotos} horarios={horarios} horLabel={horLabel} horaDe={horaDe} />}
+      {rafting && <Balsas reservas={reservas} pilotos={pilotos} horarios={horarios} horLabel={horLabel} horaDe={horaDe}
+        descensos={descensos} marcar={(h, campo, hora) => conBloqueo(`des-${h}`, async () => {
+          const { error } = await sb.from('descensos')
+            .upsert({ fecha: hoy(), horario_id: h, [campo]: hora || null }, { onConflict: 'empresa_id,fecha,horario_id' })
+          if (error) alert(`No se pudo guardar la hora: ${error.message}`)
+        })} />}
       {/* Por la hora: el id del horario no sigue el orden del día */}
       {[...reservas].sort((a, b) => horaDe(a.horario_id) - horaDe(b.horario_id)).map(r => {
         const etapas = pasos(r, j)
@@ -700,10 +711,13 @@ export default function DiaDeVuelo() {
   )
 }
 
+const ORDEN_TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+
 // Rafting: las balsas de cada salida (un guía = una balsa) según el grado del río del
 // horario: cupo por balsa, embarcaciones de seguridad y edad mínima (NCh2991).
-function Balsas({ reservas, pilotos, horarios, horLabel, horaDe }: {
+function Balsas({ reservas, pilotos, horarios, horLabel, horaDe, descensos, marcar }: {
   reservas: Reserva[]; pilotos: Piloto[]; horarios: Horario[]
+  descensos: Descenso[]; marcar: (h: number | null, campo: 'inicio' | 'termino', hora: string) => void
   horLabel: (id: number | null) => string; horaDe: (id: number | null) => number
 }) {
   const salidas = [...new Set(reservas.map(r => r.horario_id))].sort((a, b) => horaDe(a) - horaDe(b))
@@ -721,7 +735,14 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe }: {
           const sin = gente.filter(p => !p.perfil_id).length
           const seguridad = seguridadMinima(grado, porGuia.size)
           // La edad sale de la ficha firmada
-          const chicos = delHorario.flatMap(r => r.fichas_riesgo).filter(f => f.aceptada_at && f.edad != null && f.edad < edadMinima)
+          const firmadas = delHorario.flatMap(r => r.fichas_riesgo).filter(f => f.aceptada_at)
+          const chicos = firmadas.filter(f => f.edad != null && f.edad < edadMinima)
+          // Para tener los trajes listos: cuántos de cada talla, y los números de calzado
+          const tallas = new Map<string, number>()
+          firmadas.forEach(f => f.salud?.talla && tallas.set(f.salud.talla, (tallas.get(f.salud.talla) ?? 0) + 1))
+          const calzado = firmadas.map(f => f.salud?.calzado).filter(Boolean).sort()
+          const d = descensos.find(x => x.horario_id === h)
+          const ahora = () => new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false })
           return (
             <div key={h ?? 'sin'}>
               <p className="text-sm font-bold text-[#0d2b5c]">
@@ -747,6 +768,27 @@ function Balsas({ reservas, pilotos, horarios, horLabel, horaDe }: {
                     : 'Una sola balsa: la norma pide mínimo dos, o una embarcación de seguridad (kayak, cataraft u otra balsa).'}
                 </p>
               )}
+              {tallas.size > 0 && (
+                <p className="text-xs text-[#0d2b5c] mt-1.5">
+                  👕 Trajes: {[...tallas].sort((a, b) => ORDEN_TALLAS.indexOf(a[0]) - ORDEN_TALLAS.indexOf(b[0])).map(([t, n]) => `${t} ×${n}`).join(' · ')}
+                  {calzado.length > 0 && <> · 👟 {calzado.join(', ')}</>}
+                </p>
+              )}
+              {/* NCh2991 4.6.1 e): hora de inicio y término del descenso */}
+              <div className="flex gap-2 mt-2">
+                {(['inicio', 'termino'] as const).map(c => (
+                  <div key={c} className="flex-1 flex items-center gap-1.5 text-xs text-gray-500">
+                    {c === 'inicio' ? 'Inicio' : 'Término'}
+                    {d?.[c]
+                      ? <input key={d[c]} type="time" defaultValue={d[c]!.slice(0, 5)} onBlur={e => e.target.value !== d[c]!.slice(0, 5) && marcar(h, c, e.target.value)}
+                          className="flex-1 min-w-0 border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-[#0d2b5c] font-semibold" />
+                      : <button type="button" onClick={() => marcar(h, c, ahora())} disabled={c === 'termino' && !d?.inicio}
+                          className="flex-1 py-1.5 rounded-lg bg-[#0d2b5c] text-white font-bold disabled:opacity-30">
+                          {c === 'inicio' ? '▶ Empezó' : '■ Terminó'}
+                        </button>}
+                  </div>
+                ))}
+              </div>
               {chicos.length > 0 && (
                 <p className="text-xs text-red-700 mt-1">
                   Bajo la edad mínima de este grado ({edadMinima} años): {chicos.map(f => `${f.nombre ?? '?'} (${f.edad})`).join(', ')}.

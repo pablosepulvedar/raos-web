@@ -7,6 +7,7 @@ import Cargando from '@/components/Cargando'
 import InputMonto from '@/components/InputMonto'
 import Volver from '@/components/Volver'
 import Rango, { mesActual, type Periodo } from '../reporte/Rango'
+import Descensos from './Descensos'
 
 // La bitácora de cada quien: los vuelos que le asignó el sistema más los que hizo
 // por fuera. No la ve nadie más, por eso se pide entera y se filtra acá.
@@ -299,6 +300,8 @@ export default function MisVuelos() {
     </div>
   )
 
+  // Rafting tiene su libro de descensos (NCh2991 5.3 i)
+  if (j.codigo === 'rafting') return <Descensos />
   // Hoy es un libro de vuelo de parapente: los otros rubros llevarán su propio registro.
   // Mientras la jerga carga vale 'generico', así que no parpadea el aviso.
   if (j.codigo !== 'parapente' && j.codigo !== 'generico') return (

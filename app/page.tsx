@@ -83,10 +83,10 @@ const menuItems = [
   },
   {
     // La bitácora es de cada uno: no hace falta permiso, nadie ve la del otro.
-    // Hoy es un libro de vuelo de parapente; los otros rubros llevan otro registro.
+    // Parapente: libro de vuelo. Rafting: libro de descensos (NCh2991). Los demás, aún no.
     href: '/mis-vuelos',
     propio: true,
-    soloRubro: 'parapente',
+    soloRubro: ['parapente', 'rafting'],
     emoji: '📒',
     titulo: 'Mi bitácora',
     descripcion: 'Tus vuelos, los de fuera y tus horas',
@@ -266,14 +266,16 @@ export default function Home() {
             item.href === '/pilotos'
               ? { ...item, emoji: j.codigo === 'rafting' ? '🛶' : item.emoji, titulo: May(j.operador_plural), descripcion: `Ver y gestionar pagos de ${j.operador_plural}` }
               : item.href === '/mis-vuelos'
-              ? { ...item, descripcion: `Tus ${j.actividad_plural}, los de fuera y tus horas` }
+              ? j.codigo === 'rafting'
+                ? { ...item, titulo: 'Mi libro de descensos', descripcion: 'Tus bajadas en todas tus empresas' }
+                : { ...item, descripcion: `Tus ${j.actividad_plural}, los de fuera y tus horas` }
               : item.href === '/reporte'
                 ? { ...item, descripcion: `Cuadre del día, resúmenes por período y por ${j.operador}` }
                 : item
           ).filter(item => (esAdmin || (item as any).propio || ((item as any).permiso && permisos.has((item as any).permiso))
               || ((item as any).permisos as string[] | undefined)?.some(x => permisos.has(x))) && !((item as any).superOnly && !esSuper)
             && (!(item as any).soloEmpresa || (item as any).soloEmpresa === empresa?.slug)
-            && (!(item as any).soloRubro || (item as any).soloRubro === j.codigo)
+            && (!(item as any).soloRubro || [(item as any).soloRubro].flat().includes(j.codigo))
             && (!(item as any).soloAdmin || esAdmin)).map((item) => (
             <Link
               key={item.href}

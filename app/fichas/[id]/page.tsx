@@ -168,6 +168,7 @@ export default function FichaFirmada() {
             {siNo(f.experiencia_previa)}
           </Campo>
           {f.salud?.sabe_nadar && <Campo label="Sabe nadar (NCh2991)">{siNo(f.salud.sabe_nadar.si)}</Campo>}
+          {f.salud?.talla && <Campo label="Talla de traje · calzado">{f.salud.talla}{f.salud.calzado ? ` · ${f.salud.calzado}` : ''}</Campo>}
         </div>
 
         <Seccion n={4} titulo="Declaración de salud" />

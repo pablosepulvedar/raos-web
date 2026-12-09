@@ -38,6 +38,8 @@ export function faltantesFicha(d: DatosFicha): string[] {
   if (vacio(d.emergencia_parentesco)) faltan.push('emergencia_parentesco')
   // 4.7 d): grado IV o más, experiencia en ríos grado III
   if (rafting && reglas.exigeExperiencia && !d.experiencia_previa) faltan.push('experiencia')
+  // Rafting: la talla del traje de neopreno (el calzado es opcional)
+  if (rafting && !d.salud?.talla) faltan.push('talla')
   // NCh2991 4.7 a): para todos los grados, saber nadar
   if (rafting && !d.salud?.sabe_nadar?.si) faltan.push('sabe_nadar')
   // Si declara algo de salud, tiene que decir qué

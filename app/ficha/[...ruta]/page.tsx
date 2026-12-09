@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import {
-  COMO_CONOCIO, FICHA_CHECK, PREVISION, saludItems,
+  COMO_CONOCIO, FICHA_CHECK, PREVISION, TALLAS, saludItems,
   fichaTexto, versionFicha, type Idioma, type Salud, type SaludKey,
 } from '@/lib/ficha-texto'
 import { faltantesFicha } from '@/lib/ficha-obligatorios'
@@ -93,6 +93,7 @@ const RAFTING = {
     vuelo: 'Bajada', experienciaP: '¿Has hecho rafting antes?', listoTexto: 'Tu ficha quedó registrada. Nos vemos en el río.',
     nadar: '¿Sabes nadar?', nadarMal: 'Para bajar el río hay que saber nadar (norma NCh2991). Si no sabes, habla con la empresa antes de la bajada.',
     edadMal: 'Obligatorio. Edad mínima: 8 años (de 8 a 13, con autorización del padre, madre o tutor)', peso: 'Peso (kg, opcional)',
+    talla: 'Talla de traje (para el neopreno)', calzado: 'N° de calzado (opcional)',
     grado: 'Grado', edadMalAlto: 'Obligatorio. En un río de grado IV o más la edad mínima es 14 años (14 y 15, con autorización del padre, madre o tutor)',
     experienciaAlta: '¿Has bajado antes ríos de grado III?', experienciaMal: 'En un río de grado IV o más hay que tener experiencia en ríos de grado III (norma NCh2991). Si no la tienes, habla con la empresa.',
   },
@@ -100,6 +101,7 @@ const RAFTING = {
     vuelo: 'Descent', experienciaP: 'Have you been rafting before?', listoTexto: 'Your form has been recorded. See you at the river.',
     nadar: 'Can you swim?', nadarMal: 'You must be able to swim to go rafting (Chilean standard NCh2991). If you cannot, talk to the company before the descent.',
     edadMal: 'Required. Minimum age: 8 (ages 8 to 13 need a parent or guardian authorisation)', peso: 'Weight (kg, optional)',
+    talla: 'Suit size (for the wetsuit)', calzado: 'Shoe size (optional)',
     grado: 'Class', edadMalAlto: 'Required. On class IV rivers or above the minimum age is 14 (ages 14 and 15 need a parent or guardian authorisation)',
     experienciaAlta: 'Have you rafted class III rivers before?', experienciaMal: 'Class IV rivers or above require previous class III experience (Chilean standard NCh2991). If you do not have it, talk to the company.',
   },
@@ -386,6 +388,20 @@ export default function FichaPublica() {
           {campo('peso', rafting ? RAFTING[idioma].peso : t.peso, { inputMode: 'numeric' })}
         </div>
         {campo('nacionalidad', t.nacionalidad)}
+        {rafting && (
+          <div id="campo-talla" className={`rounded-xl ${falta('talla') ? 'ring-2 ring-red-400 p-2' : ''}`}>
+            <p className="text-[#dceeff] text-sm mb-1.5">{RAFTING[idioma].talla}</p>
+            <div className="grid grid-cols-6 gap-1">
+              {TALLAS.map(x => (
+                <button key={x} type="button" onClick={() => setSalud(prev => ({ ...prev, talla: x }))}
+                  className={`py-2 rounded-lg text-xs font-bold ${salud.talla === x ? 'bg-[#ffd700] text-[#0d2b5c]' : 'bg-white/10 text-[#a8c4e0]'}`}>{x}</button>
+              ))}
+            </div>
+            {falta('talla') && <p className="text-red-300 text-xs mt-1">{t.obligatorio}</p>}
+            <input className={`${input} mt-2`} inputMode="numeric" placeholder={RAFTING[idioma].calzado} value={salud.calzado ?? ''}
+              onChange={e => setSalud(prev => ({ ...prev, calzado: e.target.value.replace(/\D/g, '').slice(0, 2) }))} />
+          </div>
+        )}
         <input className={input} placeholder={t.giftCard} value={f.gift_card} onChange={set('gift_card')} />
       </div>
 

@@ -91,7 +91,9 @@ export const saludItems = (rubro?: string | null) =>
 export type SaludKey = (typeof SALUD_ITEMS)[number]['key'] | (typeof SALUD_RAFTING)[number]['key']
 export type SaludItem = { si: boolean; detalle: string }
 // sabe_nadar: solo rafting (NCh2991 4.7 a). Va en el mismo jsonb para no tocar firmar_ficha.
-export type Salud = Partial<Record<SaludKey | 'sabe_nadar', SaludItem>>
+// talla y calzado: solo rafting, para tener los trajes de neopreno listos antes de que lleguen
+export type Salud = Partial<Record<SaludKey | 'sabe_nadar', SaludItem>> & { talla?: string; calzado?: string }
+export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const
 
 export const PREVISION = ['Fonasa', 'Isapre', 'Otro'] as const
 export const COMO_CONOCIO = ['Google', 'Instagram', 'Facebook', 'Tik Tok', 'Otros'] as const
