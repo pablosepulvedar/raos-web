@@ -145,6 +145,8 @@
     font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
+  .cuatro figure img { max-width: 100%; }
+  .cuatro figcaption { font-size: 8pt; }
 </style>
 
 <style>
@@ -290,12 +292,52 @@
     <li><a href="#cap-13">Panel de empresas</a><small>Solo para el administrador del sistema</small></li>
     <li><a href="#cap-14">Preguntas frecuentes y límites conocidos</a><small>Lo que conviene saber antes de preguntar</small></li>
   </ol>
+</section>
 
-  <div class="nota">
-    <span class="etiqueta">Cómo leer las capturas</span>
-    <p>Las imágenes salen de la <b>versión de demostración</b> puesta en rubro rafting. Unas pocas pantallas
-    que son iguales en todos los rubros (acceso, usuarios, métodos de pago, API, panel) se tomaron con la demo
-    en parapente: si ves “vuelo” o “piloto”, en tu empresa dirá “bajada” y “guía”.</p>
+<!-- ══════════════════ DEMO ══════════════════ -->
+<section>
+  <h2><span class="num">Antes de empezar</span>Probar la demo y abrir este manual</h2>
+
+  <p>La demo es el sistema real con datos de ejemplo, para probar todo lo que cuenta este manual sin tocar
+  una empresa de verdad. Se abre en el navegador del teléfono o del computador:</p>
+  <pre>https://demo.reservaps.cl</pre>
+  <p>Usuarios de prueba, todos con la clave <b>123456</b>: <b>demo1@demo.cl</b> (administrador, ve todo),
+  <b>demo2@demo.cl</b> (coordinador) y <b>demo3@demo.cl</b> (guía). Lo que se cargue ahí se borra solo a los 5 días.</p>
+
+  <div class="dos cuatro">
+    <figure class="w72">
+    <img src="shots-rafting/demo-1-acceso.png" alt="">
+    <figcaption><b>1. Entrar.</b> El <code>?</code> muestra los usuarios de prueba.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/demo-2-rubro.png" alt="">
+    <figcaption><b>2. Rubro:</b> elige <b>Rafting</b> en la franja amarilla.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/demo-3-ayuda.png" alt="">
+    <figcaption><b>3. Ayuda,</b> abajo a la izquierda.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/demo-4-manual.png" alt="">
+    <figcaption><b>4. El manual de rafting.</b></figcaption>
+  </figure>
+  </div>
+
+  <ol class="pasos">
+    <li>Abre <b>https://demo.reservaps.cl</b> y entra con uno de los usuarios de prueba.</li>
+    <li>En la franja amarilla de arriba, en <b>Rubro</b>, elige <b>Rafting</b>. Todo el sistema pasa a hablar de
+        bajadas, guías y tripulantes, y aparecen las pantallas de rafting.</li>
+    <li>Toca <b>Ayuda</b>, abajo a la izquierda. Se abre este manual en el capítulo de la pantalla que estabas
+        mirando; con la demo en Rafting, abre el de rafting. El manual no es público: solo se abre así,
+        con la sesión iniciada, también en tu empresa.</li>
+  </ol>
+
+  <div class="ojo">
+    <span class="etiqueta">La demo es compartida, y de ahí salen las capturas</span>
+    <p>La usan todos los que la prueban: si alguien cambia el rubro, cambia para todos. Si al entrar la ves en otra
+    actividad, vuelve a elegir Rafting. En una empresa real no existen ni la franja ni el selector: el rubro es fijo.</p>
+    <p>Las capturas de este manual salen de esta demo en rubro rafting. Las pantallas iguales en todos los rubros
+    se tomaron en parapente: donde diga “vuelo” o “piloto”, en tu empresa dirá “bajada” y “guía”.</p>
   </div>
 </section>
 
