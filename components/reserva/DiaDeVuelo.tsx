@@ -106,7 +106,7 @@ const pasos = (r: Reserva, j: Jerga) => {
     { label: 'Pago', ok: neto > 0 && resta <= 0 },
     { label: 'Cámara', ok: pax.length > 0 && pax.every(tieneCamara) },
     { label: May(j.realizado), ok: r.volo },
-  ]
+  ].filter(p => p.label !== 'Cámara' || j.codigo !== 'rafting')   // en rafting no se graba al cliente
 }
 
 const SECCION = 'text-[#1a4a85] text-xs font-bold uppercase tracking-wide mb-2'
@@ -637,7 +637,7 @@ export default function DiaDeVuelo() {
                 {/* ── Cámara ── */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <p className={SECCION.replace('mb-2', '')}>{May(j.cliente_plural)} y cámara</p>
+                    <p className={SECCION.replace('mb-2', '')}>{May(j.cliente_plural)}{rafting ? '' : ' y cámara'}</p>
                     <button onClick={() => agregarPasajero(r)} disabled={ocupado === `pax-${r.id}`}
                       title={`Agregar ${j.cliente}: queda en blanco hasta que firme su ficha`}
                       className="h-8 px-3 shrink-0 rounded-lg bg-blue-50 text-[#2e6db4] text-xs font-bold disabled:opacity-60">
@@ -651,7 +651,7 @@ export default function DiaDeVuelo() {
                       {r.reservas_personas.map(p => (
                         <div key={p.id}>
                         <div className="flex items-center gap-2">
-                          <div className="w-24 shrink-0 min-w-0">
+                          <div className={rafting ? 'flex-1 min-w-0' : 'w-24 shrink-0 min-w-0'}>
                             <div className="flex items-center gap-1">
                               <p className="text-sm text-gray-700 truncate">{p.nombre}</p>
                               {p.cumpleanero && <span className="text-xs shrink-0" title="Cumpleañero">🥳</span>}
@@ -663,7 +663,7 @@ export default function DiaDeVuelo() {
                                 </button>
                               )}
                             </div>
-                            {camaraGratis(p) && (
+                            {!rafting && camaraGratis(p) && (
                               <p className="text-[11px] text-[#7c3aed] font-semibold">cámara $0</p>
                             )}
                             {p.perfil_id && (
@@ -672,7 +672,7 @@ export default function DiaDeVuelo() {
                               </p>
                             )}
                           </div>
-                          <div className="flex gap-1 flex-1">
+                          {!rafting && <div className="flex gap-1 flex-1">
                             {CAMARAS.map(c => {
                               const activa = p[c.op]
                               return (
@@ -686,7 +686,7 @@ export default function DiaDeVuelo() {
                                 </button>
                               )
                             })}
-                          </div>
+                          </div>}
                           <button onClick={() => setEligePiloto(p)} disabled={ocupado === `pil-${p.id}`}
                             title={p.perfil_id ? `${May(j.operador)}: ${pilotos.find(pl => pl.id === p.perfil_id)?.nombre ?? ''}` : `Asignar ${j.operador}`}
                             aria-label={`${May(j.operador)} de ${p.nombre}`}

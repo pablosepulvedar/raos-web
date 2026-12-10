@@ -537,7 +537,7 @@ export default function Pilotos() {
                               {p.pasajeros.map((x, i) => (
                                 <div key={i} className="flex items-center justify-between gap-2 px-3 py-1.5 text-sm">
                                   <span className="text-[#0d2b5c] truncate">{x.nombre}</span>
-                                  <span className={`text-xs font-semibold shrink-0 ${x.camara.startsWith('Sin') ? 'text-gray-400' : 'text-[#2e6db4]'}`}>{x.camara}</span>
+                                  {j.codigo !== 'rafting' && <span className={`text-xs font-semibold shrink-0 ${x.camara.startsWith('Sin') ? 'text-gray-400' : 'text-[#2e6db4]'}`}>{x.camara}</span>}
                                 </div>
                               ))}
                             </div>
@@ -593,12 +593,12 @@ export default function Pilotos() {
 
                             {isExpanded && (
                               <div className="rounded-b-2xl p-4" style={{ background:'#f0f6ff', border:'1px solid #b0cce8', borderTop:'none' }}>
-                                <p className="text-[#0d2b5c] font-bold text-xs uppercase tracking-wide mb-2">Con quién voló</p>
+                                <p className="text-[#0d2b5c] font-bold text-xs uppercase tracking-wide mb-2">Con quién {j.realizado}</p>
                                 <div className="bg-white rounded-xl mb-4 divide-y divide-[#e3eef9]" style={{ border:'1px solid #d4e6f5' }}>
                                   {p.pasajeros.map((x, i) => (
                                     <div key={i} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                                       <span className="text-[#0d2b5c] truncate">{x.nombre}</span>
-                                      <span className={`text-xs font-semibold shrink-0 ${x.camara.startsWith('Sin') ? 'text-gray-400' : 'text-[#2e6db4]'}`}>{x.camara}</span>
+                                      {j.codigo !== 'rafting' && <span className={`text-xs font-semibold shrink-0 ${x.camara.startsWith('Sin') ? 'text-gray-400' : 'text-[#2e6db4]'}`}>{x.camara}</span>}
                                     </div>
                                   ))}
                                 </div>

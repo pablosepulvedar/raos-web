@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase-browser'
 import Cargando from '@/components/Cargando'
 import { esAndroid, fijarBusiness, usaBusiness } from '@/lib/whatsapp'
 import Volver from '@/components/Volver'
+import { useJerga } from '@/lib/jerga'
 
 type Invitacion = {
   id: number
@@ -89,6 +90,8 @@ function MiRut() {
 }
 
 export default function Empresas() {
+  // Las velas son de parapente: en una empresa de rafting no se muestran
+  const rafting = useJerga().codigo === 'rafting'
   const [empresas, setEmpresas] = useState<Empresa[] | null>(null)
   const [invitaciones, setInvitaciones] = useState<Invitacion[]>([])
   const [publicado, setPublicado] = useState(false)
@@ -300,7 +303,7 @@ export default function Empresas() {
           </label>
         </div>
 
-        <div className="mt-4 bg-white border border-[#d4e6f5] rounded-xl p-5">
+        {!rafting && <div className="mt-4 bg-white border border-[#d4e6f5] rounded-xl p-5">
           <p className="font-bold text-[#0d2b5c]">Mis velas</p>
           <p className="text-sm text-gray-600 mt-1 mb-3">
             El equipo con el que vuelas. Lo que cargues acá es lo que vas a poder elegir en cada
@@ -403,7 +406,7 @@ export default function Empresas() {
             </p>
           </div>
           {velaError && <p className="text-[#c0392b] text-sm mt-2">{velaError}</p>}
-        </div>
+        </div>}
 
         <MiRut />
 

@@ -750,6 +750,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
               </div>
             </div>
 
+            {j.codigo !== 'rafting' && <>{/* en rafting no se graba al cliente */}
             <label className={labelCls}>Cámara</label>
             <div className="flex gap-2 mb-3">
               {(['sin_camara','camara_normal','camara_360'] as CamaraOp[]).map(op => (
@@ -762,6 +763,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
                 </button>
               ))}
             </div>
+            </>}
 
             <label className={labelCls}>{May(j.operador)} (opcional)</label>
             <div className="relative mb-3">
@@ -826,7 +828,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
                         {p.cumpleanero && <span className="text-base leading-none">🥳</span>}
                       </p>
                       {(p.edad||p.peso) && <p className="text-[#2e6db4] text-xs mt-0.5">{[p.edad&&`${p.edad} años`, p.peso&&`${p.peso} kg`].filter(Boolean).join(' · ')}</p>}
-                      {camaras && <p className="text-gray-500 text-xs mt-0.5">{camaraEmoji} {camaras}</p>}
+                      {camaras && j.codigo !== 'rafting' && <p className="text-gray-500 text-xs mt-0.5">{camaraEmoji} {camaras}</p>}
                       <p className={`text-xs mt-0.5 ${pl?'text-[#1a4a85]':'text-gray-400'}`}>🪂 {pl?pl.nombre:`Sin ${j.operador}`}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
