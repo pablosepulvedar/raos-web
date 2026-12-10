@@ -713,7 +713,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
       <div className={sectionCls}>
         <div className="flex items-center justify-between mb-3">
           <p className="text-[#0d2b5c] font-bold text-sm uppercase tracking-wide">
-            Pasajeros {pasajeros.length > 0 && <span className="text-[#2e6db4] normal-case font-bold">({pasajeros.length})</span>}
+            {May(j.cliente_plural)} {pasajeros.length > 0 && <span className="text-[#2e6db4] normal-case font-bold">({pasajeros.length})</span>}
           </p>
           {!showPasForm && (
             <button onClick={() => { setShowPasForm(true); setEditingPasId(null) }}

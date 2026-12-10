@@ -23,7 +23,11 @@ export async function GET(peticion: Request) {
   const mac = await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(vence))
   const firma = [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, '0')).join('')
 
+  // Rafting tiene su propio manual, con sus pantallas; los demás rubros usan el general
+  const { data: jerga } = await sb.rpc('mi_jerga')
+  const manual = jerga?.codigo === 'rafting' ? `${MANUAL}rafting/` : MANUAL
+
   const cap = url.searchParams.get('cap')
   // El # no viaja al servidor, pero el navegador se lo lleva igual al redirigir
-  return NextResponse.redirect(`${MANUAL}?t=${vence}.${firma}${cap ? `#${cap}` : ''}`)
+  return NextResponse.redirect(`${manual}?t=${vence}.${firma}${cap ? `#${cap}` : ''}`)
 }

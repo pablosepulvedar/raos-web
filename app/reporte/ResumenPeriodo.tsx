@@ -86,7 +86,7 @@ export default function ResumenPeriodo() {
 
           <div className="bg-white rounded-2xl p-5 shadow-sm overflow-x-auto">
             <p className="text-[#0d2b5c] font-bold text-sm uppercase tracking-wide mb-4">
-              📅 Día a día ({tot.vuelos} vuelos)
+              📅 Día a día ({tot.vuelos} {j.actividad_plural})
             </p>
             <table className="w-full text-sm">
               <thead>

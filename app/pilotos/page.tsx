@@ -606,7 +606,7 @@ export default function Pilotos() {
                                   <p className="text-[#0d2b5c] font-bold text-xs uppercase tracking-wide">Servicios del {j.operador}</p>
                                   <span className="text-xs font-bold text-white px-2 py-0.5 rounded-full"
                                     style={{ background: limite ? '#e74c3c' : '#2e6db4' }}>
-                                    {usados}/{p.vuelos} vuelos
+                                    {usados}/{p.vuelos} {j.actividad_plural}
                                   </span>
                                 </div>
 
@@ -682,7 +682,7 @@ export default function Pilotos() {
                                 {/* Pagos al piloto */}
                                 <div className="mt-4 rounded-xl p-3" style={{ background:'#f0fff4', border:'1px solid #86efac' }}>
                                   <p className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color:'#166534' }}>
-                                    💳 Pago al piloto
+                                    💳 Pago al {j.operador}
                                   </p>
 
                                   {/* Chips de pagos */}

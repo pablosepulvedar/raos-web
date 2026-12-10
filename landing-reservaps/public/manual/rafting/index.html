@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de Reservaps para rafting | Cómo se usa el sistema de reservas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Manual completo de Reservaps: agenda y cupos, fichas de aceptación de riesgo firmadas, cobro en línea, pagos a los guías, cuadre del día y API de integración. Con capturas de pantalla.">
+<meta name="theme-color" content="#06513a">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Manual de Reservaps">
+<meta property="og:description" content="Cómo se usa el sistema de reservas, capítulo por capítulo y con capturas.">
+<style>
+  :root {
+    --verde: #06513a;
+    --verde-osc: #04402e;
+    --fluor: #c6ff3a;
+    --pasto: #24914c;
+    --tinta: #15241f;
+    --gris: #5b6b65;
+    --linea: #d8e3dd;
+    --papel: #ffffff;
+  }
+
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  @page :first { margin: 0; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Georgia", "Cambria", serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: var(--tinta);
+    background: var(--papel);
+  }
+
+  /* ── Portada ───────────────────────────────────── */
+  .portada {
+    height: 297mm; width: 210mm;
+    background: linear-gradient(170deg, var(--verde) 0%, var(--verde-osc) 100%);
+    color: #fff;
+    padding: 38mm 24mm;
+    page-break-after: always;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .portada .logo { width: 30mm; height: 30mm; }
+  .portada h1 { font-size: 34pt; line-height: 1.1; margin: 10mm 0 0; font-weight: 700; }
+  .portada h1 em { font-style: normal; color: var(--fluor); }
+  .portada .bajada { font-size: 13pt; color: #bcd9cc; margin-top: 6mm; max-width: 120mm; }
+  .portada .pie { font-size: 10pt; color: #8fb8a5; }
+  .portada .pie b { color: #fff; font-weight: 600; }
+  .marca { font-family: "Segoe UI", Arial, sans-serif; letter-spacing: -0.5px; }
+
+  /* ── Texto ─────────────────────────────────────── */
+  h2 {
+    font-size: 17pt; color: var(--verde); margin: 0 0 4mm;
+    padding-bottom: 2mm; border-bottom: 2.5px solid var(--fluor);
+    page-break-after: avoid;
+  }
+  h2 .num { color: var(--pasto); font-size: 12pt; display: block; letter-spacing: 1px;
+            text-transform: uppercase; font-family: "Segoe UI", Arial, sans-serif; margin-bottom: 1mm; }
+  h3 { font-size: 12.5pt; color: var(--verde); margin: 7mm 0 2mm; page-break-after: avoid; }
+  h4 { font-size: 11pt; color: var(--pasto); margin: 5mm 0 1mm; page-break-after: avoid; }
+  p { margin: 0 0 3mm; text-align: justify; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.5mm; }
+  b, strong { color: #0b3326; }
+  code {
+    font-family: "Consolas", monospace; font-size: 9pt;
+    background: #eef5f1; border: 1px solid var(--linea); border-radius: 3px; padding: 0 1mm;
+  }
+  pre {
+    font-family: "Consolas", monospace; font-size: 8.5pt; line-height: 1.45;
+    background: #0b3326; color: #d7eadf; padding: 4mm; border-radius: 3mm;
+    overflow-wrap: break-word; white-space: pre-wrap; page-break-inside: avoid;
+  }
+  a { color: var(--pasto); text-decoration: none; }
+
+  section { page-break-before: always; }
+  section.seguida { page-break-before: auto; }
+
+  /* ── Índice ────────────────────────────────────── */
+  .indice ol { list-style: none; padding: 0; counter-reset: cap; }
+  .indice > ol > li {
+    counter-increment: cap; padding: 1.6mm 0; border-bottom: 1px dotted var(--linea);
+    font-size: 11pt;
+  }
+  .indice > ol > li::before {
+    content: counter(cap) ". "; color: var(--pasto); font-weight: bold;
+  }
+  .indice small { color: var(--gris); font-size: 9pt; display: block; padding-left: 6mm; }
+
+  /* ── Capturas ──────────────────────────────────── */
+  figure { margin: 4mm 0 5mm; page-break-inside: avoid; text-align: center; }
+  figure img {
+    max-width: 100%; border: 1px solid var(--linea); border-radius: 2mm;
+    box-shadow: 0 1mm 3mm rgba(6,81,58,0.12);
+  }
+  figure.w72 img { width: 72mm; }
+  figure.w92 img { width: 92mm; }
+  figure.w170 img { width: 170mm; }
+  figcaption {
+    font-size: 8.5pt; color: var(--gris); margin-top: 2mm;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  figcaption b { color: var(--verde); }
+  .dos { display: flex; gap: 5mm; align-items: flex-start; page-break-inside: avoid; }
+  .dos figure { flex: 1; margin-top: 0; }
+  .dos figure img { width: 100%; max-width: 78mm; }
+
+  /* ── Avisos y tablas ───────────────────────────── */
+  .nota, .ojo, .rubro {
+    padding: 3mm 4mm; border-radius: 2mm; margin: 3mm 0; font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  .nota { background: #eef7f1; border-left: 3px solid var(--pasto); }
+  .ojo { background: #fff6e5; border-left: 3px solid #d79a00; }
+  .rubro { background: #f3f8ff; border-left: 3px solid #2e6db4; }
+  .nota p, .ojo p, .rubro p { margin: 0 0 1.5mm; text-align: left; }
+  .nota p:last-child, .ojo p:last-child, .rubro p:last-child { margin-bottom: 0; }
+  .etiqueta {
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8pt; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 1mm;
+  }
+  .nota .etiqueta { color: var(--pasto); }
+  .ojo .etiqueta { color: #a97400; }
+  .rubro .etiqueta { color: #2e6db4; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 3mm 0 5mm; page-break-inside: avoid; }
+  th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { background: #eef5f1; color: var(--verde); font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt;
+       text-transform: uppercase; letter-spacing: 0.4px; }
+  td code { font-size: 8.5pt; }
+  tr { page-break-inside: avoid; }
+
+  .pasos { counter-reset: paso; list-style: none; padding: 0; }
+  .pasos li {
+    counter-increment: paso; position: relative; padding-left: 9mm; margin-bottom: 3mm;
+  }
+  .pasos li::before {
+    content: counter(paso); position: absolute; left: 0; top: 0.3mm;
+    width: 6mm; height: 6mm; border-radius: 50%; background: var(--verde); color: var(--fluor);
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+</style>
+
+<style>
+@media screen {
+  body { background: #eef3f0; font-size: 17px; line-height: 1.7; }
+  .portada {
+    width: auto; height: auto; padding: 64px 24px 56px; display: block;
+    text-align: center; margin-bottom: 0;
+  }
+  .portada .logo { width: 72px; height: 72px; }
+  .portada h1 { font-size: 40px; margin: 18px 0 0; }
+  .portada h1 br { display: none; }
+  .portada .bajada { font-size: 19px; margin: 14px auto 0; max-width: 34em; }
+  .portada .pie { margin-top: 28px; font-size: 14px; }
+  .portada .pie p { margin: 2px 0; }
+  .acciones-web {
+    background: var(--verde-osc); margin: 0; padding: 0 24px 48px;
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-web {
+    display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 700;
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 15px;
+    background: var(--fluor); color: #0b3326; border: 2px solid var(--fluor);
+  }
+  .btn-web.borde { background: transparent; color: #fff; border-color: #ffffff55; }
+  /* Los clips: solo en pantalla, el PDF se genera aparte desde manual.html */
+  .video-web { margin: 22px 0 28px; }
+  .video-web video {
+    width: 100%; display: block; border-radius: 12px; background: #04402e;
+    box-shadow: 0 6px 20px #0b332622;
+  }
+  .video-web figcaption {
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 14px;
+    color: #4a5a53; margin-top: 8px; text-align: center;
+  }
+  .barra-web {
+    position: sticky; top: 0; z-index: 10; background: var(--verde);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 24px; font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .marca-web {
+    color: #fff; font-weight: 700; font-size: 19px; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .marca-web img { width: 28px; height: 28px; }
+  .marca-web span { color: var(--fluor); }
+  .barra-web nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; }
+  .barra-web nav a { color: #cfe4d9; }
+  .barra-web nav a.activo, .barra-web nav a:hover { color: var(--fluor); }
+  section {
+    max-width: 780px; margin: 0 auto; padding: 36px 24px 0; background: var(--papel);
+  }
+  section:first-of-type { padding-top: 44px; }
+  section:last-of-type { padding-bottom: 64px; }
+  h2 { font-size: 27px; scroll-margin-top: 72px; margin-top: 8px; }
+  h2 .num { font-size: 14px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; scroll-margin-top: 72px; }
+  h4 { font-size: 17px; margin: 22px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 22px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; }
+  .indice > ol > li { font-size: 17px; padding: 9px 0; }
+  .indice small { font-size: 14px; padding-left: 22px; }
+  .indice a { color: var(--verde); font-weight: 600; }
+  .indice a:hover { color: var(--pasto); text-decoration: underline; }
+  figure { margin: 22px 0 26px; }
+  figure img, figure.w72 img, figure.w92 img, figure.w170 img {
+    width: 100%; max-width: 100%; border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(6,81,58,0.14);
+  }
+  figcaption { font-size: 14px; margin-top: 8px; }
+  .dos { flex-wrap: wrap; gap: 22px; }
+  .dos figure img { max-width: 100%; }
+  .nota, .ojo, .rubro { font-size: 15.5px; padding: 14px 16px; border-radius: 8px; margin: 18px 0; }
+  .etiqueta { font-size: 12px; margin-bottom: 4px; }
+  pre { font-size: 14px; padding: 16px; border-radius: 10px; }
+  code { font-size: 14px; padding: 1px 4px; }
+  table { font-size: 15px; margin: 14px 0 22px; display: block; overflow-x: auto; }
+  th, td { padding: 9px 10px; }
+  th { font-size: 12.5px; }
+  .pasos li { padding-left: 38px; margin-bottom: 14px; }
+  .pasos li::before { width: 25px; height: 25px; font-size: 13px; top: 2px; }
+  .pie-web {
+    background: var(--verde-osc); color: #8fb8a5; text-align: center;
+    padding: 28px 24px; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px;
+  }
+  .pie-web a { color: var(--fluor); }
+}
+@media screen and (max-width: 640px) {
+  .portada h1 { font-size: 31px; }
+  .barra-web { padding: 10px 16px; }
+  .barra-web nav { gap: 12px; font-size: 14px; }
+  section { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="barra-web">
+  <a class="marca-web" href="/"><img src="logo.svg" alt="">reserva<span>ps</span></a>
+  <nav>
+    <a href="/#que-hace">Qué hace</a>
+    <a href="/#api">API</a>
+    <a href="/#demo">Demo</a>
+    <a class="activo" href="/manual/">Manual</a>
+  </nav>
+</header>
+
+
+<!-- ══════════════════ PORTADA ══════════════════ -->
+<div class="portada">
+  <div>
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Manual del<br>sistema de<br>reservas</h1>
+    <p class="bajada">Para empresas de rafting: bajadas, balsas, fichas de riesgo, cobros y la NCh2991 en el día a día.</p>
+  </div>
+  <div class="pie">
+    <p><b class="marca" style="font-size:13pt">reserva<span style="color:var(--fluor)">ps</span></b></p>
+    <p>Edición rafting · 9 de diciembre de 2026 · Capturas tomadas de la versión de demostración.</p>
+  </div>
+</div>
+
+
+<div class="acciones-web">
+  <a class="btn-web" href="manual-reservaps-rafting.pdf">Descargar el manual en PDF</a>
+  <a class="btn-web borde" href="https://demo.reservaps.cl" target="_blank" rel="noopener">Abrir la demo</a>
+</div>
+<!-- ══════════════════ ÍNDICE ══════════════════ -->
+<section class="seguida indice">
+  <h2><span class="num">Contenido</span>Qué hay en este manual</h2>
+  <ol>
+    <li><a href="#cap-1">Qué es el sistema</a><small>Para qué sirve, una empresa por subdominio y lo que trae para rafting</small></li>
+    <li><a href="#cap-2">Entrar al sistema</a><small>Pantalla de acceso, roles y qué ve cada uno</small></li>
+    <li><a href="#cap-3">Menú principal</a><small>Las puertas de entrada a cada parte</small></li>
+    <li><a href="#cap-4">Reservas</a><small>Agenda, crear una reserva, lugar, detalle, servicios, pagos, tripulantes y reagendar</small></li>
+    <li><a href="#cap-5">El día de la operación</a><small>Balsas de hoy, charla, seguridad, inicio y término, y los pasos de cada bajada</small></li>
+    <li><a href="#cap-6">Ficha de aceptación de riesgo</a><small>Link al grupo, grado, saber nadar, tallas, firma y evidencia</small></li>
+    <li><a href="#cap-7">Pagos a los guías</a><small>Las bajadas de cada guía, lo que se le debe y los pagos</small></li>
+    <li><a href="#cap-8">Usuarios y roles</a><small>Crear gente, roles, Mi cuenta y el libro de descensos del guía</small></li>
+    <li><a href="#cap-9">Varios: la configuración</a><small>Horarios y grado, valores, sitios, balsas, fichas técnicas, equipos e incidentes</small></li>
+    <li><a href="#cap-10">Reportería</a><small>Cuadre del día, resúmenes por período, por guía, por servicio y por método</small></li>
+    <li><a href="#cap-11">Importar desde Google Calendar</a><small>Traer reservas agendadas fuera del sistema</small></li>
+    <li><a href="#cap-12">API de integración</a><small>Que tu web cree la reserva al cobrar</small></li>
+    <li><a href="#cap-13">Panel de empresas</a><small>Solo para el administrador del sistema</small></li>
+    <li><a href="#cap-14">Preguntas frecuentes y límites conocidos</a><small>Lo que conviene saber antes de preguntar</small></li>
+  </ol>
+
+  <div class="nota">
+    <span class="etiqueta">Cómo leer las capturas</span>
+    <p>Las imágenes salen de la <b>versión de demostración</b> puesta en rubro rafting. Unas pocas pantallas
+    que son iguales en todos los rubros (acceso, usuarios, métodos de pago, API, panel) se tomaron con la demo
+    en parapente: si ves “vuelo” o “piloto”, en tu empresa dirá “bajada” y “guía”.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 1 ══════════════════ -->
+<section>
+  <h2 id="cap-1"><span class="num">Capítulo 1</span>Qué es el sistema</h2>
+
+  <p>Es la intranet con la que una empresa de rafting lleva el día a día: qué bajadas salen hoy,
+  quién viene, quién ya pagó, quién firmó su ficha, cuántas balsas hacen falta, qué le toca a cada guía y
+  cuánto quedó en caja al final de la jornada. Se abre desde el navegador del teléfono o del computador:
+  no hay nada que instalar.</p>
+
+  <h3>Una empresa, un subdominio</h3>
+  <p>Cada empresa tiene su propia dirección: <code>tuempresa.&lt;dominio&gt;</code>. Al entrar por esa dirección
+  el sistema ya sabe de qué empresa se trata, pinta el acceso con su color y su logo, y a partir de ahí
+  <b>solo muestra los datos de esa empresa</b>. Dos empresas en el mismo sistema nunca se ven entre sí:
+  la separación está en la base de datos, no en la pantalla.</p>
+
+  <h3>Habla como se habla en el río</h3>
+  <p>El sistema se adapta al rubro de cada empresa. En rafting, la actividad es la <b>bajada</b>, quien la
+  guía es el <b>guía</b>, quien participa es el <b>tripulante</b>, y una bajada hecha <b>bajó</b>. Así lo
+  dicen las pantallas y así lo dice este manual.</p>
+
+  <h3>Qué resuelve, en una línea cada cosa</h3>
+  <ul>
+    <li><b>Agenda</b> — todas las bajadas por día y hora, con sus tripulantes, su lugar y su estado.</li>
+    <li><b>Balsas de hoy</b> — cuántas balsas salen, quién va en cada una, el cupo según el grado del río y las embarcaciones de seguridad que pide la norma.</li>
+    <li><b>Ficha de aceptación de riesgo</b> — firmada desde el teléfono del tripulante, con lo que pide el D.S. 19 y la NCh2991: saber nadar, grado, talla de traje.</li>
+    <li><b>Cobros</b> — qué se pagó, con qué método, cuánto falta; y un link de pago en línea si está conectado.</li>
+    <li><b>Pagos a los guías</b> — qué le corresponde a cada uno por lo que bajó ese día y cuánto se le ha pagado.</li>
+    <li><b>Libro de descensos</b> — el registro de cada guía, que se llena solo con sus bajadas.</li>
+    <li><b>Equipos e incidentes</b> — el inventario con sus revisiones y el archivo de incidentes, accidentes y reclamos.</li>
+    <li><b>Reportería</b> — el cuadre del día y los informes del mes.</li>
+  </ul>
+
+  <div class="rubro">
+    <span class="etiqueta">La norma, adentro del sistema</span>
+    <p>La <b>NCh2991.Of2006</b> (descenso en balsa) fija cupos por guía, edades mínimas, embarcaciones de seguridad,
+    charla, mantención del equipo y registro de incidentes. El sistema no te obliga a nada que la norma no pida,
+    pero te avisa cuando algo no calza: una balsa sobre su cupo, una bajada de grado IV sin kayak de seguridad,
+    un tripulante bajo la edad mínima.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 2 ══════════════════ -->
+<section>
+  <h2 id="cap-2"><span class="num">Capítulo 2</span>Entrar al sistema</h2>
+
+  <p>El acceso está en la dirección de tu empresa. La pantalla lleva su logo y su color: si ves otro color,
+  estás en la empresa equivocada.</p>
+
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots/01-login.png" alt="">
+      <figcaption><b>Acceso.</b> El logo y el color son los de la empresa.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/02-login-usuarios-prueba.png" alt="">
+      <figcaption><b>Solo en la demo:</b> el signo <code>?</code> muestra usuarios de prueba.</figcaption>
+    </figure>
+  </div>
+
+  <ol class="pasos">
+    <li>Escribe tu correo y tu contraseña. Las crea el administrador: no hay registro público.</li>
+    <li>Toca <b>Ingresar</b>. La sesión queda guardada en ese navegador, así que no hay que escribir la
+        contraseña cada vez que se abre.</li>
+    <li>Para salir, usa <b>Salir →</b> arriba a la derecha del menú principal.</li>
+  </ol>
+
+  <div class="ojo">
+    <span class="etiqueta">La sesión dura 24 horas</span>
+    <p>Pasado un día desde que entraste, el sistema cierra la sesión solo y te lleva de vuelta al acceso.
+    No es una falla: es para que un teléfono perdido o un computador compartido no quede abierto para
+    siempre. Vuelves a escribir tu contraseña y sigues donde estabas.</p>
+  </div>
+
+  <div class="ojo">
+    <span class="etiqueta">Si dice “Este usuario no pertenece a esta empresa”</span>
+    <p>Estás entrando por el subdominio de otra empresa. Revisa la dirección: debe ser la de la tuya.</p>
+  </div>
+
+  <h3>Los tres roles</h3>
+  <p>Cada usuario tiene uno o más roles. Al crear una empresa nacen tres, y son los que deciden qué se ve.
+  Esto es lo que ve cada uno de partida; el administrador lo puede cambiar rol por rol (capítulo 9.3):</p>
+
+  <table>
+    <tr><th>Rol</th><th>Para quién</th><th>Qué ve</th></tr>
+    <tr>
+      <td><b>Admin</b></td>
+      <td>Dueño, administración</td>
+      <td>Todo: reservas, guías, usuarios, configuración y toda la reportería.</td>
+    </tr>
+    <tr>
+      <td><b>Coordinador</b></td>
+      <td>Quien opera la agenda</td>
+      <td>Reservas, guías, configuración. <b>No</b> ve Usuarios ni la reportería.</td>
+    </tr>
+    <tr>
+      <td><b>Guía</b> <span style="color:#5b6b65">(piloto, arriero, instructor…)</span></td>
+      <td>Quien hace la salida</td>
+      <td>Lo mismo que el coordinador. Entra a ver su día y sus pagos.</td>
+    </tr>
+  </table>
+
+  <p>Coordinador y guía son <b>roles restringidos</b>: ven solo las secciones que tengan marcadas en
+  <b>Varios → Roles</b>. Admin es el <b>rol de base</b>: ve todo y no se puede restringir. Si una persona
+  tiene varios roles, ve la suma de lo que permite cada uno; basta que tenga Admin para ver el panel completo.</p>
+
+  <div class="nota">
+    <span class="etiqueta">Crear más roles</span>
+    <p>Puedes agregar los roles que quieras en <b>Varios → Roles</b> (capítulo 9.3), por ejemplo
+    “Recepción”. Nacen restringidos, con las mismas secciones que el coordinador, y ahí mismo
+    marcas o desmarcas lo que ven.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 3 ══════════════════ -->
+<section>
+  <h2 id="cap-3"><span class="num">Capítulo 3</span>Menú principal</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-menu.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>El sistema en una empresa de rafting</figcaption>
+</figure>
+
+  <p>Es la pantalla que aparece al entrar. Arriba, el logo y el nombre de la empresa, tu nombre y el botón de salir.
+  Abajo, una tarjeta por cada parte del sistema.</p>
+
+  <figure class="w92">
+    <img src="shots-rafting/03-menu.png" alt="">
+    <figcaption><b>Menú principal</b> visto por un usuario con rol Admin.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Tarjeta</th><th>Qué hay dentro</th><th>Capítulo</th></tr>
+    <tr><td><b>Usuarios</b></td><td>Crear gente, asignar roles, activar o desactivar</td><td>8</td></tr>
+    <tr><td><b>Reservas</b></td><td>La agenda y la pestaña del día, con las balsas</td><td>4 y 5</td></tr>
+    <tr><td><b>Guías</b></td><td>Lo que bajó cada guía y lo que se le debe</td><td>7</td></tr>
+    <tr><td><b>Varios</b></td><td>Horarios y grado, valores, sitios, balsas y fichas técnicas, equipos, incidentes, roles, métodos de pago, cobro en línea, fichas firmadas y quién hizo qué</td><td>9</td></tr>
+    <tr><td><b>Importar Calendar</b></td><td>Traer reservas desde Google Calendar</td><td>11</td></tr>
+    <tr><td><b>Reportería</b></td><td>El cuadre del día y los informes por período</td><td>10</td></tr>
+    <tr><td><b>Mi libro de descensos</b></td><td>Tus bajadas, de todas tus empresas, y las que hiciste fuera del sistema</td><td>8</td></tr>
+    <tr><td><b>Panel de empresas</b></td><td>Solo lo ve el administrador del sistema</td><td>13</td></tr>
+  </table>
+
+  <p>Bajo tu nombre, en la cabecera, hay un enlace a <b>Mi cuenta</b> (dice <b>Cambiar de empresa</b>
+  si trabajas en más de una). Ahí están tus empresas, las invitaciones que recibiste, tu RUT y el
+  interruptor para aparecer o no en el banco de guías. Está en el capítulo 8.</p>
+
+  <p><b>Mi libro de descensos</b> es la única tarjeta que no depende del rol: la ve todo el mundo, y cada uno
+  ve ahí sus propias bajadas sin que nadie vea las del otro.</p>
+
+  <p>Si a alguien le faltan tarjetas, no es un error: es su rol. Cada rol ve las secciones que tenga
+  marcadas en <b>Varios → Roles</b>; <b>Usuarios</b> lo ve solo el Admin, y <b>Panel de empresas</b>
+  solo el administrador del sistema.</p>
+
+  <p>Para volver atrás, en cada pantalla está el <b>botón redondo con la flecha ←</b> arriba a la izquierda.
+  Al tocarlo gira mientras carga la pantalla anterior: no hace falta tocarlo dos veces.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">La franja amarilla de la demo</span>
+    <p>En la versión de demostración hay un aviso arriba: <i>“se borra cada 5 días”</i>, y un selector
+    <b>Rubro</b> para probar el sistema como empresa de rafting, de parapente o de otra actividad.
+    En una empresa real no existe ninguno de los dos.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 4 ══════════════════ -->
+<section>
+  <h2 id="cap-4"><span class="num">Capítulo 4</span>Reservas</h2>
+
+  <p>Es el corazón del sistema. Tiene tres pestañas: <b>Agenda</b>, que es el listado por días;
+  <b>Hoy</b>, que es el paso a paso de la jornada (capítulo 5); y <b>Espera</b>, con lo que quedó
+  por reagendar. Agenda y Hoy muestran los mismos datos: lo que se cambia en una aparece en la otra
+  al cambiar de pestaña, sin recargar. El sistema recuerda la última que usaste.</p>
+
+  <h3>4.1 La agenda</h3>
+
+  <figure class="w72">
+    <img src="shots-rafting/04-reservas-agenda.png" alt="">
+    <figcaption><b>Agenda.</b> Un bloque por día con sus bajadas; en morado, las que ya bajaron.</figcaption>
+  </figure>
+
+  <p>La agenda abre en el día de hoy y muestra dos días antes y dos después. Con
+  <b>↑ Ver días anteriores</b> y <b>Ver días futuros ↓</b> se agregan días, de dos en dos.
+  Para saltar a una fecha lejana, abre el calendario con el ícono de arriba a la derecha y toca el día:
+  los días con reservas llevan un punto debajo.</p>
+
+  <h4>Cómo leer una tarjeta</h4>
+  <ul>
+    <li><b>Nombre × cantidad</b> y la hora, a la izquierda. Dentro de cada día, las bajadas van en orden de hora.</li>
+    <li>En la columna del medio, los tripulantes de esa reserva.</li>
+    <li>A la derecha, el botón para marcar que la bajada <b>ya bajó</b>. Pide confirmación y cambia el color de la tarjeta.</li>
+    <li>El color dice el estado: <b>azul</b>, pendiente; <b>morado</b>, ya pasó o está marcada como hecha.</li>
+  </ul>
+  <p>Tocando la tarjeta se abre el detalle: en el teléfono como pantalla completa, en el computador como ventana.</p>
+
+  <h3>4.2 Crear una reserva</h3>
+
+  <figure class="w72">
+    <img src="shots-rafting/06-reservas-nueva.png" alt="">
+    <figcaption><b>Nueva reserva.</b> Con dos o más sitios aparece <b>Lugar</b>.</figcaption>
+  </figure>
+
+  <ol class="pasos">
+    <li><b>Fecha</b> — viene cargada con el día de hoy; cámbiala si corresponde.</li>
+    <li><b>Nombre</b> y <b>Teléfono</b> de quien reserva. El teléfono es el que se usa para mandar el link de fichas por WhatsApp.</li>
+    <li><b>Personas</b> — cuántas vienen. Este número es el que después genera las fichas.</li>
+    <li><b>Horario</b> — de la lista de horarios de la empresa. Cada horario lleva su <b>grado de río</b> (Varios → Horarios), y de ahí salen el cupo, la edad mínima y la experiencia que se pide.</li>
+    <li><b>Lugar</b> — solo aparece si la empresa tiene dos o más sitios (Varios → Sitios). Si lo dejas en <i>El de siempre</i>, la ficha toma el sitio predeterminado.</li>
+    <li><b>Servicios</b> — opcional al crear, se pueden agregar después. Tocando varias veces el mismo servicio se suma cantidad.</li>
+    <li><b>Crear Reserva</b>.</li>
+  </ol>
+
+  <div class="nota">
+    <span class="etiqueta">Los nombres de los tripulantes no se piden aquí</span>
+    <p>Basta el nombre de quien reserva y cuántos vienen. Los datos de cada tripulante llegan solos cuando
+    cada uno firma su ficha, o se cargan a mano en el detalle.</p>
+  </div>
+
+  <h3>4.3 El detalle de la reserva</h3>
+
+  <figure class="w92">
+    <img src="shots-rafting/07-reserva-detalle-p1.png" alt="">
+    <figcaption><b>Detalle, arriba:</b> datos, lugar, horario, servicios y resumen financiero.</figcaption>
+  </figure>
+
+  <p>El detalle abre <b>en solo lectura</b>: para cambiar algo hay que tocar <b>Editar</b> abajo, modificar
+  y <b>Guardar cambios</b>. Es a propósito, para que nadie cambie una reserva sin querer mientras la consulta.
+  Ahí también se cambia el <b>lugar</b> de la reserva, que es el que va en la ficha.</p>
+
+  <h4>Servicios y descuentos</h4>
+  <p>Cada servicio agregado suma al total. Los valores marcados como <b>descuento</b> (en rojo) restan.
+  Se agregan en modo edición, uno por unidad: cuatro tripulantes en la misma bajada son cuatro veces el mismo servicio.</p>
+  <p>Todos los montos del sistema se escriben solo con números y se ven con punto de miles mientras
+  escribes: tecleas <i>35000</i> y aparece <b>35.000</b>.</p>
+
+  <h4>El resumen financiero</h4>
+  <table>
+    <tr><th>Línea</th><th>Qué es</th></tr>
+    <tr><td>Total servicios</td><td>La suma de todo lo que no es descuento.</td></tr>
+    <tr><td>Descuentos</td><td>Lo que restan los valores marcados como descuento.</td></tr>
+    <tr><td>Abono</td><td>Lo que el cliente pagó antes, por fuera del sistema (campo <b>Abono</b>).</td></tr>
+    <tr><td>Pagos registrados</td><td>La suma de los pagos cargados con método de pago.</td></tr>
+    <tr><td><b>Saldo restante</b></td><td>Lo que todavía falta. En verde cuando llega a cero o menos.</td></tr>
+  </table>
+
+  <h4>Registrar un pago</h4>
+  <p>En el cuadro verde: se elige el <b>método de pago</b>, se escribe el monto y se toca <b>+ Agregar</b>.
+  Se pueden registrar varios pagos parciales y de distintos métodos sobre la misma reserva.</p>
+
+  <h4>Cobrar en línea</h4>
+  <p>Si la empresa conectó Mercado Pago (capítulo 9), aparece el botón <b>🔗 Cobrar $… en línea</b>, que genera
+  un link de pago <b>por el saldo exacto</b>. Cuando el cliente paga, el pago se registra solo en la reserva.</p>
+
+  <h4>Cancelar</h4>
+  <p><b>❌ Cancelar reserva</b> saca la reserva de la agenda, de Hoy, de Guías y del cuadre. Primero pregunta
+  <b>por qué se cancela</b> —caudal, clima, el cliente— y eso queda anotado en <b>Varios → Quién hizo qué</b>.
+  No se borra: queda oculta con sus pagos y tripulantes, y sus <b>fichas firmadas siguen en Varios → Fichas
+  firmadas</b>. Si la bajada se va a hacer otro día, no se cancela: va <b>⏳ Dejar por reagendar</b> (4.5).</p>
+
+  <h3>4.4 Los tripulantes de la reserva</h3>
+
+  <figure class="w92">
+    <img src="shots-rafting/08-reserva-tripulantes.png" alt="">
+    <figcaption><b>Abajo del detalle:</b> pagos, botones de edición y la lista de tripulantes con su guía.</figcaption>
+  </figure>
+
+  <p>Más abajo en el detalle está la lista de tripulantes. Con <b>+ Agregar</b> se carga uno a mano:</p>
+  <ul>
+    <li><b>Nombre</b> — lo único obligatorio.</li>
+    <li><b>Edad</b> y <b>Peso</b> — en rafting el peso es opcional.</li>
+    <li><b>Guía</b> — se elige de la lista de usuarios con rol de guía. Esta asignación arma las balsas del día
+        (capítulo 5) y alimenta los pagos a guías (capítulo 7).</li>
+    <li><b>Cámara</b> — sirve si vendes fotos o video de la bajada; si no, déjala en <i>Sin</i>.</li>
+  </ul>
+
+  <div class="nota">
+    <span class="etiqueta">La cantidad se ajusta sola</span>
+    <p>Si agregas más tripulantes de los que decía la reserva, el sistema sube el número de personas, y si
+    borras uno, lo baja. Al borrar un tripulante se va también su ficha si no la había firmado; una ficha
+    firmada se conserva siempre.</p>
+  </div>
+
+  <h3>4.5 Cuando una bajada no se hace: dejarla por reagendar</h3>
+
+  <p>Si un día no se baja —por caudal, por lluvia, porque el cliente no llegó— esas reservas
+  <b>no deben quedar como hechas</b>: si se dejan ahí, cuentan en los informes y se le pagan a los guías.
+  Para eso, en el detalle está <b>⏳ Dejar por reagendar</b>. Al usarlo:</p>
+  <ul>
+    <li>La reserva <b>sale de la Agenda y de Hoy</b> y se va a la pestaña <b>Espera</b>.</li>
+    <li><b>Deja de contar en todos los informes</b>, y sus pagos tampoco cuentan mientras espera: un abono
+        cuenta el día que se baja, no el día que se cobró.</li>
+    <li><b>Se suelta el guía</b>: ese día no bajó, así que no se le debe nada.</li>
+    <li>Nada se borra. Tripulantes, fichas firmadas, servicios y pagos quedan tal cual.</li>
+  </ul>
+
+  <h3>4.6 Reagendar</h3>
+
+  <p>En la pestaña <b>Espera</b> está lo que quedó pendiente, con el nombre, cuántas personas, la fecha en
+  que iba a ser y el teléfono, con botón para escribir por WhatsApp. Al tocar <b>Reagendar</b> se elige la
+  fecha y la hora nuevas, y la reserva vuelve a la agenda. Desde ese momento cuenta en la fecha nueva.</p>
+
+  <figure class="w72">
+    <img src="shots/41-espera.png" alt="">
+    <figcaption><b>Espera.</b> Lo que quedó por reagendar, con la fecha que tenía.</figcaption>
+  </figure>
+
+  <div class="nota">
+    <span class="etiqueta">Acuérdate de asignar el guía otra vez</span>
+    <p>La reserva vuelve sin guía. Al reagendarla hay que asignarlo de nuevo en Hoy, y puede ser otro.
+    Reagendar es un permiso aparte en Varios → Roles: <b>“Dejar por reagendar y reagendar”</b>.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 5 ══════════════════ -->
+<section>
+  <h2 id="cap-5"><span class="num">Capítulo 5</span>El día de la operación</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-hoy.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Balsas de hoy: cupo, seguridad, charla, inicio y término</figcaption>
+</figure>
+
+  <p>La pestaña <b>Hoy</b> es la pantalla para usar en la base y en el río. Arriba está la tarjeta
+  <b>Balsas de hoy</b>, que arma cada salida; abajo, cada reserva con los <b>cinco pasos</b> que hay que
+  completar antes de cerrarla.</p>
+
+  <h3>5.1 Balsas de hoy</h3>
+
+  <figure class="w92">
+    <img src="shots-rafting/09-hoy-balsas.png" alt="">
+    <figcaption><b>Balsas de hoy.</b> Una salida por horario, con su grado, sus balsas, trajes, seguridad, charla e inicio.</figcaption>
+  </figure>
+
+  <p>Junta todas las reservas del mismo horario en una sola salida y la ordena como se arma en la orilla:</p>
+  <ul>
+    <li><b>Hora, grado y personas</b> — por ejemplo <i>12:00 · Grado III · 7 personas</i>. El grado viene del horario.</li>
+    <li><b>Las balsas</b> — <b>un guía es una balsa</b>. Cada etiqueta dice el guía y cuántos lleva sobre su cupo
+        (<i>Demo Piloto: 4/8</i>). Los tripulantes sin guía asignado salen como <b>Sin balsa</b>, en amarillo.</li>
+    <li><b>El cupo</b> lo pone la norma (NCh2991, 4.6.2.2): <b>8 tripulantes por guía hasta grado III</b>
+        —10 con balsas de 16 pies o de 15 con 4 pontones— y <b>6 en grado IV o V</b>. Si una balsa se pasa,
+        la etiqueta se pone roja.</li>
+    <li><b>Avisos de seguridad</b> — con una sola balsa en grado III, la norma pide dos balsas o una embarcación de
+        seguridad; en grado IV y V pide kayaks, catarafts o balsas de seguridad según cuántas balsas salgan.
+        El aviso en naranjo dice cuántas faltan.</li>
+    <li><b>Trajes</b> — la suma de tallas y calzado de las fichas firmadas (<i>S ×1 · M ×1 · L ×1 · 37, 38, 43</i>):
+        los trajes quedan listos antes de que lleguen.</li>
+  </ul>
+
+  <h4>Lo que se anota en cada salida</h4>
+  <ol class="pasos">
+    <li><b>Seguridad</b> — eliges el tipo (kayak, cataraft o balsa) y quién la lleva, y tocas <b>+</b>.
+        Cada embarcación queda como etiqueta; la ✕ la quita.</li>
+    <li><b>🗣 Charla de seguridad dada</b> — se toca al terminar la charla y queda la hora
+        (<i>✓ dada a las 11:40</i>). Con <i>deshacer</i> se corrige.</li>
+    <li><b>▶ Empezó</b> al salir al agua y <b>■ Terminó</b> al llegar. Las dos horas se pueden corregir a mano.
+        La de término es la <b>hora de llegada</b> que va en la ficha de cada tripulante, y las dos arman la
+        duración de la bajada en el libro de descensos.</li>
+    <li><b>⚠️ Anotar incidente, accidente o reclamo</b> — abre el formulario de incidentes (capítulo 9.11)
+        ahí mismo, para anotarlo mientras está fresco.</li>
+  </ol>
+
+  <h3>5.2 Las reservas del día</h3>
+
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/09-hoy-lista.png" alt="">
+    <figcaption><b>Las reservas.</b> Cada tarjeta con su avance (2/5, 3/5…).</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/10-hoy-expandida-p1.png" alt="">
+    <figcaption><b>Una reserva abierta:</b> fichas, pago y tripulantes.</figcaption>
+  </figure>
+  </div>
+
+  <table>
+    <tr><th>Paso</th><th>Se marca verde cuando…</th></tr>
+    <tr><td><b>Links</b></td><td>…se generaron las fichas de la reserva.</td></tr>
+    <tr><td><b>Fichas</b></td><td>…todas las fichas están firmadas.</td></tr>
+    <tr><td><b>Pago</b></td><td>…el saldo llega a cero.</td></tr>
+    <tr><td><b>Cámara</b></td><td>…todos los tripulantes tienen su opción de fotos o video elegida (si no vendes, márcalos <i>Sin</i>).</td></tr>
+    <tr><td><b>Bajó</b></td><td>…se marcó que la bajada ya ocurrió.</td></tr>
+  </table>
+
+  <p>La cabecera es <b>azul</b> mientras está pendiente y pasa a <b>morado</b> al marcarla como hecha. Con los
+  cinco pasos listos dice <b>✓ listo</b>. La pantalla se refresca sola cada quince segundos: cuando un tripulante
+  firma desde su teléfono, el estado cambia sin recargar.</p>
+
+  <h4>Fichas</h4>
+  <ol class="pasos">
+    <li>Si todavía no existen, <b>Generar N links</b> crea una ficha por persona.</li>
+    <li><b>WhatsApp</b> abre el chat con el teléfono de la reserva y <b>un solo link para todo el grupo</b>. Al final del
+        mensaje va <b>qué debe traer</b> el cliente (Varios → Rafting), como pide la norma.</li>
+    <li><b>QR</b> muestra un código por tripulante, para firmar en la base con la cámara del teléfono.</li>
+    <li>Cuando alguien firma, su línea pasa a ✅ con la hora y la IP. Si es menor de edad, lleva la etiqueta <b>menor</b>.</li>
+    <li><b>ver ficha</b> abre la ficha firmada; <b>registro</b> muestra todos los intentos, incluidos los fallidos.</li>
+  </ol>
+
+  <h4>Pago</h4>
+  <p>Muestra <b>total, pagado y lo que falta</b>. Se toca el método, se escribe el monto (viene propuesto el saldo)
+  y se confirma con <b>Cobrar</b>. El botón verde al lado del título abre <b>Servicios y pagos</b> sin salir de Hoy.</p>
+
+  <h4>Tripulantes</h4>
+  <ul>
+    <li>El botón <b>verde con la balsa</b>, al final de cada fila, asigna el guía: se abre la lista con cuántos lleva
+        cada uno sobre su cupo (<i>4/8</i>), tocas uno y queda. Así se arman las balsas de arriba.</li>
+    <li><b>Tripulante +</b> agrega a alguien de última hora, con su ficha. La <b>✕</b> quita a uno que sigue en blanco.</li>
+    <li>Sin, Normal y 360° son para fotos o video, si los vendes.</li>
+  </ul>
+
+  <h4>Cierre</h4>
+  <p><b>Marcar como bajó</b> cierra la reserva (y la vuelve a abrir si se tocó por error). <b>✎ Detalle</b> abre la
+  reserva completa encima de Hoy.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Orden recomendado del día</span>
+    <p>Mandar el link de fichas apenas confirmen → revisar que firmen antes de llegar → preparar trajes con las
+    tallas → asignar guías hasta que no quede nadie <i>Sin balsa</i> → anotar la seguridad → charla → Empezó →
+    Terminó → cobrar lo que falte → marcar como bajó.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 6 ══════════════════ -->
+<section>
+  <h2 id="cap-6"><span class="num">Capítulo 6</span>Ficha de aceptación de riesgo</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-ficha.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>La ficha de rafting: grado, saber nadar y talla de traje</figcaption>
+</figure>
+
+  <p>Es la ficha de inscripción y aceptación del riesgo que antes se firmaba en papel en la base. Ahora la llena cada
+  tripulante desde su teléfono, antes de llegar, y queda guardada con evidencia de quién la firmó, cuándo y desde dónde.</p>
+
+  <h3>Cómo funciona el link</h3>
+  <p>Hay <b>un solo link por reserva</b>. Se manda una vez al grupo por WhatsApp y cada integrante firma la suya.
+  El link se abre sin cuenta ni contraseña.</p>
+
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/36-ficha-quien-eres.png" alt="">
+    <figcaption><b>¿Quién eres?</b> Cada tripulante toca su nombre.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/25-ficha-publica.png" alt="">
+    <figcaption><b>La ficha,</b> con la bajada, el grado, el programa y el lugar arriba.</figcaption>
+  </figure>
+  </div>
+
+  <p>Al abrirlo aparece <b>“¿Quién eres?”</b> con la lista de la reserva. Los que ya firmaron salen marcados y no se
+  pueden volver a tocar. Si alguien no aparece, toca <b>+ No estoy en la lista</b>, escribe su nombre y queda agregado.
+  El sistema rechaza una segunda ficha con el mismo nombre o RUT dentro de la reserva.</p>
+
+  <h3>Lo que el tripulante ve arriba</h3>
+  <p>La empresa, la fecha y hora de la bajada y el <b>grado del río</b>; debajo, el <b>programa</b>, el <b>lugar y
+  trayecto</b> (el sitio de la reserva, con comuna, provincia y región) y la <b>duración estimada</b>. Es la
+  información que el D.S. 19 pide entregar antes de la actividad, y sale de Varios → Sitios y de la ficha técnica
+  del programa (capítulo 9).</p>
+
+  <h3>Qué se le pide</h3>
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/26-ficha-talla.png" alt="">
+    <figcaption><b>Datos personales y talla de traje.</b> Peso opcional, talla obligatoria.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/26-ficha-nadar.png" alt="">
+    <figcaption><b>Experiencia y salud:</b> saber nadar, impedimentos, régimen alimentario.</figcaption>
+  </figure>
+  </div>
+  <ol>
+    <li><b>¿Quién completa esta ficha?</b> — el tripulante (18 años o más) o su padre, madre o tutor.</li>
+    <li><b>Datos personales</b> — nombre, RUT o pasaporte, edad, peso (opcional en rafting), nacionalidad,
+        <b>talla de traje</b> (XS a XXL, para el neopreno) y número de calzado (opcional).</li>
+    <li><b>Contacto en caso de urgencia</b> — nombre, teléfono y parentesco.</li>
+    <li><b>Declaración de experiencia</b> — si ha hecho rafting antes y <b>si sabe nadar</b>.</li>
+    <li><b>Declaración de salud</b> — previsión y sí/no en alergias, medicamentos, <b>régimen alimentario especial</b>,
+        enfermedades, operaciones o lesiones, embarazo, alcohol o drogas e <b>impedimento físico para ver, oír o nadar</b>.</li>
+    <li><b>Seguros, fotos y aceptación del riesgo</b> — el texto completo y la casilla de aceptación, obligatoria.</li>
+  </ol>
+  <p>La ficha está en <b>español e inglés</b> (botones ES / EN).</p>
+
+  <h4>Lo que exige según el grado</h4>
+  <figure class="w72">
+    <img src="shots-rafting/26-ficha-obligatorios.png" alt="">
+    <figcaption><b>Con datos a medias:</b> lo que falta en rojo, con la edad mínima del grado.</figcaption>
+  </figure>
+  <table>
+    <tr><th></th><th>Hasta grado III</th><th>Grado IV y V</th></tr>
+    <tr><td>Edad mínima</td><td>8 años</td><td>14 años</td></tr>
+    <tr><td>Autorización del tutor</td><td>de 8 a 13 años</td><td>de 14 a 15 años</td></tr>
+    <tr><td>Experiencia previa</td><td>no se pide</td><td>haber bajado un río grado III</td></tr>
+    <tr><td>Saber nadar</td><td colspan="2">obligatorio en todos los grados</td></tr>
+  </table>
+  <p>Son las reglas de la NCh2991 (4.7). Si falta algo al tocar <b>Confirmar</b>, la ficha no se envía: baja al primer
+  dato que falta y lo marca en rojo. El servidor revisa lo mismo, así que no hay forma de firmar una ficha incompleta.
+  Los menores de 18 firman siempre con su padre, madre o tutor, que es más estricto que la norma.</p>
+
+  <h3>Qué queda guardado</h3>
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/24-ficha-firmada-p1.png" alt="">
+    <figcaption><b>La ficha firmada, arriba:</b> fecha, salida y llegada, programa, lugar, duración, guía y su RUT.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/24-ficha-firmada-p2.png" alt="">
+    <figcaption><b>Más abajo:</b> experiencia, saber nadar, talla y salud.</figcaption>
+  </figure>
+  </div>
+  <p>La ficha firmada lleva el contenido mínimo del D.S. 19, art. 34: fecha, <b>hora de salida y de llegada</b>
+  (la de <b>Terminó</b> en Balsas de hoy), actividad, lugar y trayecto, duración, <b>guía a cargo con su RUT</b>
+  (el que el guía escribe en Mi cuenta) y los datos del tripulante. Arriba están <b>Ver PDF</b> y <b>Descargar PDF</b>.</p>
+  <p>Al confirmar, el servidor guarda además la evidencia de la firma: <b>fecha y hora</b>, <b>IP</b> y
+  <b>navegador</b>, <b>versión y huella del texto</b> que se mostró, e <b>idioma</b>. Y registra cada intento,
+  firmado o fallido, con su motivo.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Lo legal, en corto</span>
+    <p>Sernatur no tiene un texto oficial de ficha: el D.S. 19 fija el contenido mínimo y la ficha lo cubre.
+    La casilla marcada equivale a firma según la Ley 19.799, por eso se guarda la evidencia. <b>Las fichas se
+    conservan dos años</b>; cancelar una reserva no las borra. El texto de aceptación de rafting está pendiente
+    de revisión de un abogado: si tu empresa tiene uno propio, se puede cargar.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 7 ══════════════════ -->
+<section>
+  <h2 id="cap-7"><span class="num">Capítulo 7</span>Pagos a los guías</h2>
+
+  <p>La tarjeta <b>Guías</b> del menú responde dos preguntas por día: qué bajó cada guía y cuánto se le debe.</p>
+
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/12-guias.png" alt="">
+    <figcaption><b>Por día.</b> Cada guía con sus bajadas.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/13-guias-detalle.png" alt="">
+    <figcaption><b>Abierto:</b> con quién bajó, sus servicios y el pago.</figcaption>
+  </figure>
+  </div>
+
+  <h3>Quién aparece acá</h3>
+  <p>Un guía aparece en un día porque <b>está asignado a algún tripulante de ese día</b> (en Hoy o en el detalle
+  de la reserva). El número al lado de su nombre es la cantidad de tripulantes que llevó. Al abrirlo, lo primero es
+  <b>Con quién bajó</b>: cada tripulante de ese día.</p>
+  <p>Quien administra ve <b>a todos sus guías</b> y solo las bajadas hechas <b>con esta empresa</b>. Un guía,
+  según su rol, ve <b>solo lo suyo</b>: sus bajadas, lo que se le debe y lo que se le pagó.</p>
+
+  <h3>Cargar lo que se le debe</h3>
+  <ol class="pasos">
+    <li>Toca al guía para abrir su detalle.</li>
+    <li>En <b>Servicios del guía</b>, agrega lo que corresponde: aparecen los valores marcados como
+        “aplica al guía” en Varios → Valores (por ejemplo <i>Bajada guía</i>).</li>
+    <li>Ajusta la cantidad con <b>−</b> y <b>+</b>. No deja pasar del número de bajadas que hizo ese día.</li>
+    <li><b>Guardar servicios</b>. Eso fija la deuda del día.</li>
+    <li>En <b>Pago al guía</b>, elige el método, escribe el monto y <b>+ Agregar</b>.</li>
+  </ol>
+
+  <div class="nota">
+    <span class="etiqueta">La cuenta</span>
+    <p><b>Deuda</b> = suma de los servicios del guía (valor × cantidad). <b>Pagado</b> = suma de los pagos de ese día.
+    La diferencia es lo que queda debiéndose, y es lo que aparece en el cuadre del día.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 8 ══════════════════ -->
+<section>
+  <h2 id="cap-8"><span class="num">Capítulo 8</span>Usuarios y roles</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-usuarios.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Usuarios y roles</figcaption>
+</figure>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-cuenta.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Un guía en varias empresas y el banco de guías</figcaption>
+</figure>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-libro.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>El libro de descensos del guía</figcaption>
+</figure>
+
+  <p>Acá se crea la gente que entra al sistema. Solo lo ve quien tenga un rol no restringido (normalmente Admin).</p>
+
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots/20-usuarios.png" alt="">
+      <figcaption><b>Lista de usuarios</b> con sus roles.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/21-usuarios-form-p1.png" alt="">
+      <figcaption><b>Nuevo usuario:</b> datos, contraseña y roles.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Crear un usuario</h3>
+  <ol class="pasos">
+    <li>Toca <b>+ Agregar</b>.</li>
+    <li>Si la persona <b>ya usa el sistema en otra empresa</b>, búscala primero en el banco de guías
+    (más abajo). Si no, sigue.</li>
+    <li>Escribe <b>nombre</b> y <b>correo</b>. El correo es con lo que entra: debe ser real y único.</li>
+    <li>Pon una <b>contraseña</b> (mínimo seis caracteres) y confírmala. Se la entregas a la persona para su primer ingreso.</li>
+    <li>Elige sus <b>roles</b> de la lista. Puede tener más de uno.</li>
+    <li>Guarda. El usuario ya puede entrar por el subdominio de la empresa.</li>
+  </ol>
+
+  <div class="ojo">
+    <span class="etiqueta">Si el correo ya existía</span>
+    <p>Puede que esa persona ya tenga cuenta porque trabaja para otra empresa. En ese caso el
+    sistema <b>no crea una cuenta nueva</b>: la agrega a la tuya con la contraseña que ya usaba.
+    La que escribiste se ignora, y el aviso te lo dice. Tampoco se le cambia el nombre: el suyo
+    es suyo, no de la empresa.</p>
+  </div>
+
+  <h3>Mantención</h3>
+  <ul>
+    <li><b>Editar</b> cambia nombre, roles y contraseña.</li>
+    <li><b>Activar / desactivar</b> deja al usuario sin acceso sin borrar su historial. Es lo recomendado cuando alguien deja de trabajar.</li>
+    <li><b>Quitar de la empresa</b> le saca los roles acá. Si no trabaja en ninguna otra, su perfil se
+    borra; si trabaja en otra, sigue entrando ahí sin enterarse. Si la persona ya aparece en salidas
+    pasadas, prefiere desactivarla en vez de quitarla.</li>
+  </ul>
+
+  <div class="ojo">
+    <span class="etiqueta">Cuidado con los roles</span>
+    <p>Un usuario sin ningún rol ve el panel completo (el sistema solo restringe a quien tiene
+    <i>únicamente</i> roles restringidos). Asigna siempre el rol que corresponde.</p>
+  </div>
+
+  <h3>Un guía que trabaja para varias empresas</h3>
+
+  <p>Pasa seguido: el mismo guía trabaja para dos o tres operadores. No necesita una cuenta por
+  empresa. Entra siempre con <b>el mismo correo y la misma contraseña</b>, y cada empresa ve
+  solo lo suyo.</p>
+
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots/31-mi-cuenta.png" alt="">
+      <figcaption><b>Mi cuenta:</b> sus invitaciones, dónde trabaja y el interruptor del banco.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/33-banco-guias.png" alt="">
+      <figcaption><b>Banco de guías:</b> buscar a alguien que ya usa el sistema.</figcaption>
+    </figure>
+  </div>
+
+  <p>Cada guía llega a esa pantalla desde el enlace <b>Mi cuenta</b> (o <b>Cambiar de empresa</b>,
+  si ya trabaja en varias) que está en la cabecera del menú principal, bajo su nombre. Ahí ve:</p>
+
+  <ul>
+    <li><b>Dónde trabaja</b>, ordenado por la empresa que le asignó un vuelo más recientemente.
+    Cada una abre en su propia dirección.</li>
+    <li><b>Las invitaciones</b> que recibió, para aceptarlas o rechazarlas.</li>
+    <li><b>Disponible para otras empresas</b>, el interruptor del banco de guías.</li>
+    <li><b>Mi RUT o pasaporte</b>, el que va en las fichas como guía a cargo (más abajo).</li>
+    <li><b>Abrir WhatsApp Business en este teléfono</b>, para el teléfono de la empresa cuando tiene
+    instaladas las dos apps: sin esto, los botones de WhatsApp abren la normal aunque no esté configurada.
+    Vale solo para ese teléfono y funciona en Android; en iPhone no se puede elegir la app, así que ahí
+    hay que borrar la WhatsApp normal.</li>
+  </ul>
+
+
+  <h3>El banco de guías</h3>
+
+  <p>Un guía puede publicarse para que otras empresas lo encuentren y le ofrezcan trabajo. Viene
+  <b>apagado</b>: el que no lo enciende es invisible, y nadie puede encenderlo por él.</p>
+
+  <p>Del guía publicado, una empresa ve <b>su nombre y su rubro</b>. Nada más. Ni el correo, ni el
+  teléfono, ni para qué empresas trabaja hoy. La búsqueda pide al menos tres letras del nombre, así
+  que tampoco sirve para listar a todo el mundo.</p>
+
+  <ol class="pasos">
+    <li>En <b>+ Agregar Usuario</b>, escribe el nombre en el buscador de arriba.</li>
+    <li>Elige los <b>roles</b> que le ofreces, abajo en el formulario.</li>
+    <li>Toca <b>Invitar</b>.</li>
+    <li>Espera. La invitación le aparece en <i>Mi cuenta</i>.</li>
+    <li>Cuando acepta, entra a tu equipo y ya puedes asignarle bajadas.</li>
+  </ol>
+
+  <figure class="w72">
+    <img src="shots/32-invitacion.png" alt="">
+    <figcaption><b>La invitación</b> como la ve el guía, con el nombre de la empresa y los roles que le ofrecen.</figcaption>
+  </figure>
+
+  <div class="ojo">
+    <span class="etiqueta">Invitar no es agregar</span>
+    <p>La invitación por sí sola no mete a nadie en tu equipo: hace falta que el guía la acepte.
+    Mientras no responda, no aparece en tus usuarios ni se le pueden asignar bajadas. Es a propósito:
+    nadie entra a trabajar a una empresa sin enterarse.</p>
+  </div>
+
+  <div class="ojo">
+    <span class="etiqueta">Qué ve cada uno</span>
+    <p>Las empresas de un guía están aisladas entre sí. Si trabaja para dos, <b>ninguna de las dos
+    sabe de la otra</b>: no ven sus bajadas, ni sus pagos, ni siquiera que existe esa otra empresa.
+    Y el guía, por su parte, solo ve de cada empresa lo que su rol le permite.</p>
+  </div>
+
+  <h3>Mi RUT</h3>
+  <p>En <b>Mi cuenta</b> cada guía escribe su <b>RUT o pasaporte</b>. Es el que va en la ficha firmada de sus
+  tripulantes como guía a cargo, como pide el D.S. 19. Si no lo escribe, la ficha sale sin él.</p>
+  <div class="nota">
+    <span class="etiqueta">Mis velas</span>
+    <p>En Mi cuenta también aparece <b>Mis velas</b>: es para los guías que además vuelan parapente.
+    Si solo haces rafting, déjalo vacío.</p>
+  </div>
+
+  <h3>Mi libro de descensos</h3>
+
+  <p>Es el registro de cada guía que pide la NCh2991, en la tarjeta <b>Mi libro de descensos</b> del menú.
+  <b>Se llena solo</b>: cada salida con tripulantes asignados a él es un descenso, con su fecha, hora,
+  grado, empresa, cuántos tripulantes y sus nombres, y la hora de inicio y término si se anotaron en
+  Balsas de hoy.</p>
+
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/42-libro.png" alt="">
+    <figcaption><b>El libro:</b> el resumen del período y cada descenso.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/43-libro-fuera.png" alt="">
+    <figcaption><b>Un descenso con otra empresa,</b> anotado a mano.</figcaption>
+  </figure>
+  </div>
+
+  <ul>
+    <li>Arriba se elige el período —<b>este mes</b>, <b>este año</b>, <b>el año pasado</b> o las fechas que
+        quieras— y el recuadro suma <b>descensos</b>, <b>tripulantes</b> y <b>horas en el río</b>.</li>
+    <li>Debajo, <b>desde siempre</b>: el total de descensos y tripulantes, y cuántos en cada grado.
+        Es lo que se pregunta para acreditar experiencia en grado III o IV.</li>
+    <li>Junta las bajadas de <b>todas las empresas</b> donde trabaja, aunque esté mirando la dirección de una.</li>
+    <li><b>+ Agregar un descenso con otra empresa</b> anota a mano uno hecho con un operador que no usa
+        Reservaps: fecha, empresa, río y tramo, grado, tripulantes, minutos y observaciones. Esos son los
+        únicos que se pueden borrar.</li>
+  </ul>
+
+  <div class="ojo">
+    <span class="etiqueta">El libro es del guía</span>
+    <p>Nadie más lo ve: ni la empresa en la que trabaja. La empresa ve lo que bajó con ella en sus propias
+    pantallas, nada de lo que hizo con otras. Las bajadas canceladas, las que esperan reagendar y las de
+    fechas que todavía no llegan no cuentan.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 9 ══════════════════ -->
+<section>
+  <h2 id="cap-9"><span class="num">Capítulo 9</span>Varios: la configuración</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-config.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Grados, sitios, balsas y fichas técnicas</figcaption>
+</figure>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-rafting-equipos.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Equipos, incidentes y reclamos</figcaption>
+</figure>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-bitacora.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>Quien hizo que: el registro de cada cambio</figcaption>
+</figure>
+
+  <p>Todo lo que el sistema usa como lista desplegable se configura acá, más lo propio de rafting: sitios, balsas, fichas técnicas, equipos e incidentes. Vale la pena dejarlo listo
+  el primer día: después casi no se toca.</p>
+
+  <figure class="w72">
+    <img src="shots-rafting/14-varios.png" alt="">
+    <figcaption><b>Varios.</b> La configuración de la empresa.</figcaption>
+  </figure>
+
+  <h3>9.1 Horarios</h3>
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots-rafting/15-horarios.png" alt="">
+      <figcaption>Las horas de salida, cada una con su grado.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/16-valores-p1.png" alt="">
+      <figcaption>Los servicios con su precio y su tipo.</figcaption>
+    </figure>
+  </div>
+  <p>Son las horas de salida que aparecen al crear una reserva. Se agregan eligiendo hora y minutos,
+  se editan tocándolos y se borran con su botón. Si un horario ya está usado por reservas, conviene no borrarlo.</p>
+  <p>En rafting cada horario lleva además su <b>grado de río</b> (I a V): el tramo que se baja a esa hora.
+  De ahí salen el cupo por balsa, las embarcaciones de seguridad, la edad mínima y la experiencia que pide la
+  ficha. Sin grado, el sistema toma grado III, que es el caso más común.</p>
+
+  <h3>9.2 Valores</h3>
+  <p>Es la lista de precios. Cada valor tiene nombre, monto y tres interruptores que definen para qué sirve:</p>
+  <table>
+    <tr><th>Interruptor</th><th>Qué significa</th></tr>
+    <tr><td><b>Aplica a guía</b></td><td>Es lo que se le paga al guía por salida. Aparece en la pantalla de Guías.</td></tr>
+    <tr><td><b>Aplica a pasajero</b></td><td>Es lo que se le cobra al cliente. Aparece en el detalle de la reserva.</td></tr>
+    <tr><td><b>Es descuento</b></td><td>En vez de sumar, resta del total. Se muestra en rojo.</td></tr>
+  </table>
+  <p>Un mismo programa suele existir dos veces con montos distintos: lo que paga el tripulante
+  (<i>Rafting Maipo</i>) y lo que se le paga al guía por bajada (<i>Bajada guía</i>).
+  Cada valor que se cobra al cliente es un <b>programa</b>, y lleva su ficha técnica (9.9).</p>
+
+  <h3>9.3 Roles</h3>
+<figure class="w72">
+    <img src="shots-rafting/17-roles.png" alt="">
+    <figcaption><b>Roles.</b> Cada rol con las secciones que ve. Admin viene marcado entero y no se edita.</figcaption>
+  </figure>
+  <p>Debajo de cada rol están las secciones del menú que puede ver: <b>Reservas</b>, <b>Guías</b>
+  , <b>Varios</b>, <b>Importar Calendar</b> y los cinco informes de
+  <b>Reportería</b>, cada uno con su propia casilla.
+  Marcas o desmarcas y queda guardado al instante; quien tenga ese rol lo nota la próxima vez que abra el menú.</p>
+  <ul>
+    <li><b>Admin</b> es el rol de base: aparece todo marcado y en gris, sin Editar ni Borrar. Así nadie
+    se queda afuera de su propia empresa.</li>
+    <li>Los demás roles se agregan, se renombran, se borran y se configuran. Los nuevos nacen con
+    Reservas, Guías, Varios e Importar Calendar marcados, y sin ningún informe.</li>
+    <li><b>Cada informe se marca por separado.</b> Así le puedes dar a un guía el informe
+    <i>Por guía</i> —donde ve solo lo suyo— sin mostrarle los ingresos de la empresa.</li>
+    <li><b>Usuarios</b> no aparece en la lista: crear y quitar gente es siempre del Admin.</li>
+    <li>Un rol asignado a alguien no se puede borrar: primero hay que quitárselo a esos usuarios.</li>
+    <li>Solo un Admin cambia permisos. Si otro lo intenta, el sistema responde
+    <i>“Solo un administrador puede cambiar permisos”</i>.</li>
+  </ul>
+
+  <div class="nota">
+    <span class="etiqueta">Quitar “Ve Reservas” a los guías</span>
+    <p>Es el caso más común: que los guías no vean la agenda de la empresa. Al desmarcarlo, el guía deja
+    de ver la tarjeta Reservas y ve <b>solo sus propias salidas, desde el día en que ocurren</b>, en la
+    pantalla de Guías, con lo que se le debe y lo que se le pagó. No ve las salidas futuras, las de los
+    otros guías, los pagos de los clientes ni las fichas, ni aunque escriba la dirección a mano: el
+    bloqueo está en la base de datos, no solo en el menú.</p>
+  </div>
+  <p>Las otras secciones solo se esconden del menú.</p>
+
+  <h3>9.4 Métodos de pago</h3>
+  <figure class="w72">
+    <img src="shots/18-metodos-pago.png" alt="">
+    <figcaption><b>Métodos de pago.</b> Solo los activos aparecen al cobrar.</figcaption>
+  </figure>
+  <p>Efectivo, transferencia, débito, crédito, o los que uses. Se pueden desactivar sin borrarlos: dejan de
+  ofrecerse al cobrar, pero los pagos antiguos conservan su método. Son también las columnas del desglose
+  de la reportería.</p>
+
+  <h3>9.5 Cobro en línea</h3>
+  <figure class="w92">
+    <img src="shots/19-cobro-en-linea-p1.png" alt="">
+    <figcaption><b>Cobro en línea.</b> Conexión con la cuenta de Mercado Pago de la empresa.</figcaption>
+  </figure>
+
+  <ol class="pasos">
+    <li>Entra a tu cuenta de Mercado Pago y copia tus credenciales: la <b>public key</b> y el <b>access token</b>.</li>
+    <li>Pégalas acá y guarda. El sistema <b>valida el token contra Mercado Pago</b> antes de aceptarlo y responde
+        con el nombre de la cuenta a la que quedó conectado.</li>
+    <li>Con eso activo, el detalle de cada reserva muestra el botón para cobrar el saldo en línea.</li>
+    <li><b>Desconectar</b> borra las credenciales guardadas.</li>
+  </ol>
+
+  <p>El dinero llega directo a la cuenta de la empresa: el sistema solo genera el link y registra el pago cuando
+  Mercado Pago avisa que se pagó. Ese aviso es automático y no duplica pagos aunque llegue dos veces.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Estado de esta función</span>
+    <p>El cobro en línea está implementado de punta a punta, pero <b>todavía no se ha probado con credenciales
+    reales de Mercado Pago</b>. Antes de usarlo con clientes, haz una prueba con credenciales de prueba y
+    verifica que el pago aparezca registrado en la reserva.</p>
+  </div>
+
+  <h3>9.6 Quién hizo qué</h3>
+
+  <p>El sistema anota solo cada cosa que se crea, se cambia o se borra, con el nombre de quién lo
+  hizo y a qué hora. Sirve para la pregunta incómoda de siempre: <i>¿quién le cambió la cantidad a
+  esta reserva?</i>, <i>¿quién registró este pago que no cuadra?</i></p>
+
+  <figure class="w72">
+    <img src="shots/34-bitacora.png" alt="">
+    <figcaption><b>Quién hizo qué.</b> Cada línea dice quién, qué y cuándo; al tocarla se abre
+    el detalle de lo que cambió.</figcaption>
+  </figure>
+
+  <p>Se filtra por persona y por fecha. Muestra los 50 movimientos más recientes y, al bajar hasta el
+  final, carga los 50 siguientes. Al tocar una línea de cambio se ve campo por campo
+  <b>el valor anterior y el nuevo</b>: en el ejemplo, el abono pasó de vacío a $30.000 y la
+  cantidad de 3 a 4 pasajeros.</p>
+
+  <p>Las reservas canceladas se leen de una sola línea, con el motivo que escribió quien canceló:
+  <i>Camila canceló la reserva de Juan Pérez: el cliente no llegó</i>. Es la forma de contar, a fin de mes,
+  cuántas salidas se cayeron y por qué.</p>
+
+  <p>Queda registro de las reservas, los pagos, los servicios, los pasajeros, los pagos a guías,
+  los gastos, las fichas y los <b>cambios de rol</b>. Esto último responde un caso que aparece
+  seguido: a un guía lo dejan de coordinador un par de semanas y después vuelve a su rol. Sus
+  permisos cambian de inmediato, pero queda anotado desde cuándo y hasta cuándo tuvo cada rol, y
+  todo lo que hizo en ese tiempo.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Quién puede verlo</span>
+    <p>Solo quien administra la empresa, normalmente el rol <b>Admin</b>. Un guía o un coordinador
+    no ven esta pantalla ni sus datos. Y lo que entra por la API de integración o por el aviso de
+    pago de Mercado Pago aparece como <b>El sistema</b>, porque ahí no hay una persona detrás.</p>
+  </div>
+
+  <div class="ojo">
+    <span class="etiqueta">No se puede editar ni apagar</span>
+    <p>El registro lo escribe la base de datos, no las pantallas, así que no hay forma de hacer un
+    cambio que no quede anotado. Nadie —tampoco el administrador— puede borrar una línea desde el
+    sistema.</p>
+  </div>
+
+  <h3>9.7 Fichas firmadas</h3>
+  <figure class="w72">
+    <img src="shots-rafting/35-fichas-firmadas.png" alt="">
+    <figcaption><b>Fichas firmadas.</b> Búsqueda por nombre o RUT y rango de fechas.</figcaption>
+  </figure>
+  <p>Todas las fichas firmadas de la empresa en un solo lugar, la más nueva arriba, para encontrar una sin
+  tener que ubicar su reserva. Cada tarjeta muestra el nombre (con <b>menor</b> si lo es), el RUT o pasaporte,
+  la reserva con su fecha y cuándo se firmó. Las de reservas eliminadas siguen acá, marcadas <i>(borrada)</i>.</p>
+  <ul>
+    <li><b>Buscar</b> por nombre o por RUT / pasaporte.</li>
+    <li><b>Firmadas desde / Hasta</b> acota por la fecha de la firma; se combina con la búsqueda.</li>
+    <li>Al tocar una se abre la ficha completa, con <b>Ver PDF</b> y <b>Descargar PDF</b> (capítulo 6).</li>
+  </ul>
+  <p>Carga de a 50 y trae más al bajar. La ve quien tenga el permiso de Reservas en su rol.</p>
+
+  <h3>9.8 Sitios</h3>
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/46-sitios.png" alt="">
+    <figcaption><b>Sitios:</b> dónde opera la empresa.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/46-sitios-nuevo.png" alt="">
+    <figcaption><b>Agregar un sitio:</b> región, provincia, comuna y trayecto.</figcaption>
+  </figure>
+  </div>
+  <p>Los lugares donde opera la empresa, <b>en cualquier región</b>. De cada uno: <b>nombre</b>, <b>región</b>,
+  <b>provincia</b>, <b>comuna</b> y el <b>lugar exacto o trayecto</b> (<i>Río Maipo, de San Alfonso a El Toyo</i>).
+  Uno se marca como <b>el sitio de siempre</b>.</p>
+  <p>Ese texto es el que lee el tripulante en su ficha como <i>lugar y trayecto</i>, que el D.S. 19 pide. Con dos o
+  más sitios, cada reserva elige el suyo (capítulo 4.2); si no elige, va el de siempre. Si un sitio cobra por bajada
+  (un camping, una concesión), el monto y cuándo se paga se descuentan solos en el cuadre del día.</p>
+
+  <h3>9.9 Rafting: balsas, qué traer y fichas técnicas</h3>
+  <div class="dos">
+    <figure class="w72">
+    <img src="shots-rafting/47-rafting.png" alt="">
+    <figcaption><b>Rafting:</b> tamaño de las balsas, qué traer y la lista de programas.</figcaption>
+  </figure>
+    <figure class="w72">
+    <img src="shots-rafting/48-ficha-tecnica.png" alt="">
+    <figcaption><b>La ficha técnica</b> de un programa.</figcaption>
+  </figure>
+  </div>
+  <ul>
+    <li><b>Tamaño de las balsas</b> — 14 pies, 15 pies con 3 o 4 pontones, o 16 pies. Con 16 pies o 15 con
+        4 pontones, el cupo en grado III sube de 8 a 10 por guía (NCh2991, 4.6.2.2). En grado IV o V es 6 igual.</li>
+    <li><b>Qué debe traer el cliente</b> — ropa, calzado, ropa seca. Va al final del WhatsApp con el link de fichas,
+        para que lo sepa antes de llegar, como pide la norma.</li>
+    <li><b>Fichas técnicas</b> — una por programa (cada valor que se cobra al tripulante), como pide la norma en 4.2.1:
+        grado, mínimo y máximo de personas, edad mínima, descripción, lugar de referencia, época del año, duración,
+        condiciones del clima, transporte, qué incluye y qué no, seguros y equipo. La lista marca <i>sin ficha</i> o
+        <i>✓ completa</i>. El programa y la duración van a la ficha del tripulante.</li>
+  </ul>
+
+  <h3>9.10 Equipos</h3>
+  <figure class="w72">
+    <img src="shots-rafting/49-equipos.png" alt="">
+    <figcaption><b>Equipos.</b> El inventario por tipo, con lo vencido en naranjo.</figcaption>
+  </figure>
+  <p>El inventario: balsas, chalecos, cascos, remos, trajes, kayaks y lo que uses. De cada equipo, tipo, nombre o
+  número, talla, estado (<i>en uso</i>, <i>para revisar</i>, <i>de baja</i>), nota y la <b>fecha de la última revisión</b>.
+  La norma pide revisar el equipo al menos una vez al año (4.4.3): lo que lleva más de un año sin revisión, o está
+  marcado para revisar, sale <b>en naranjo</b> y arriba se cuenta cuántos necesitan revisión.
+  <b>✓ Revisado hoy</b> lo deja al día de un toque.</p>
+
+  <h3>9.11 Incidentes y reclamos</h3>
+  <figure class="w72">
+    <img src="shots-rafting/50-incidentes.png" alt="">
+    <figcaption><b>Incidentes y reclamos.</b> Abiertos y cerrados, filtrables por tipo.</figcaption>
+  </figure>
+  <p>El archivo que pide la norma: <b>incidentes</b> (algo pasó y no hubo lesión), <b>accidentes</b> (hubo lesión) y
+  <b>reclamos</b> de clientes. De cada uno: fecha, qué pasó, quiénes estuvieron y qué se hizo.</p>
+  <ul>
+    <li><b>Cualquiera del equipo lo anota</b>, también el guía desde el río con el botón de Balsas de hoy. Queda con su nombre.</li>
+    <li><b>Solo quien administra</b> lo corrige, lo <b>cierra</b> con lo que se hizo, o lo borra.</li>
+    <li>Arriba se filtra: todos, abiertos, o por tipo.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════ 10 ══════════════════ -->
+<section>
+  <h2 id="cap-10"><span class="num">Capítulo 10</span>Reportería</h2>
+
+  <p>Acá viven todos los informes del sistema. Al entrar se abre el <b>cuadre del día</b>, que es el de siempre;
+  arriba, en el título, hay un selector para cambiar de informe. Solo aparecen los informes que tu rol tenga
+  marcados en Varios → Roles, así que dos personas pueden ver listas distintas.</p>
+
+  <h3>10.1 Cuadre del día</h3>
+
+  <p>El resumen financiero de una jornada, pensado para cerrar la caja.
+  Se cambia de día con las flechas o se vuelve a hoy con el botón <b>Hoy</b>.</p>
+
+  <figure class="w92">
+    <img src="shots-rafting/22-cuadre-del-dia.png" alt="">
+    <figcaption><b>Cuadre, arriba:</b> las tres cifras del día y las reservas una por una.</figcaption>
+  </figure>
+
+  <figure class="w92">
+    <img src="shots/22-cuadre-del-dia-p2.png" alt="">
+    <figcaption><b>Cuadre, al medio:</b> otros ingresos y gastos, y el desglose por método de pago.</figcaption>
+  </figure>
+
+  <figure class="w92">
+    <img src="shots/22-cuadre-del-dia-p3.png" alt="">
+    <figcaption><b>Cuadre, abajo:</b> los guías del día y el balance final.</figcaption>
+  </figure>
+
+  <h4>Los bloques, en orden</h4>
+  <ol>
+    <li><b>Las tres cifras de arriba</b> — cobrado, pagado a guías y balance del día.</li>
+    <li><b>Reservas del día</b> — cada una con su total, sus servicios, sus pagos y si quedó pagada o debiendo.</li>
+    <li><b>Otros ingresos y gastos</b> — lo que no pasa por una reserva: bencina, almuerzo, arriendo de equipo.
+        Se elige <b>+ Ingreso</b> o <b>− Gasto</b>, descripción, método de pago y monto.</li>
+    <li><b>Desglose por método de pago</b> — una fila por método con lo cobrado, lo pagado a guías, otros gastos
+        y el neto. Abajo, el total y el <b>saldo pendiente de clientes</b>.</li>
+    <li><b>Guías del día</b> — cuántas salidas hizo cada uno, cuánto se devengó y cuánto se le pagó.</li>
+    <li><b>Balance del día</b> — la cuenta final.</li>
+  </ol>
+
+  <h4>Cómo se calcula el neto</h4>
+  <pre>Neto del día
+  = total cobrado
+  + otros ingresos
+  − pagado a guías
+  − otros gastos
+  − provisión de fin de mes</pre>
+
+  <p>El <b>saldo pendiente de clientes</b> se muestra aparte, en gris: es plata que aún no entra, así que no
+  suma al neto.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">La provisión de fin de mes</span>
+    <p>Es una reserva de dinero por cada salida realizada, para los pagos que se hacen a fin de mes.
+    Hoy está fija en <b>$15.000 por salida</b> dentro del sistema: no se configura desde la pantalla.
+    Si tu empresa usa otro valor, hay que cambiarlo en el código.</p>
+  </div>
+
+  <h3>10.2 Los informes por período</h3>
+
+  <p>Los otros cuatro informes no miran un día sino un <b>rango de fechas</b>. Arriba traen tres atajos
+  —<b>Este mes</b>, <b>Mes pasado</b> y <b>30 días</b>— y dos campos de fecha para elegir cualquier otro rango.</p>
+
+  <figure class="w72">
+    <img src="shots/37-reporte-periodo.png" alt="">
+    <figcaption><b>Resumen por período.</b> Los totales del rango y el detalle día a día.</figcaption>
+  </figure>
+
+  <table class="tabla">
+    <tr><th>Informe</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Resumen por período</b></td>
+        <td>Un renglón por día: bajadas, cobrado, pagado a guías y neto. Arriba, los totales del rango.
+            Es el cuadre del día, pero de un mes completo. Los días sin movimiento no aparecen.</td></tr>
+    <tr><td><b>Por guía</b></td>
+        <td>Cada guía con sus salidas del rango, lo que generó, lo que se le pagó y el <b>saldo</b> que queda
+            debiéndose. Sirve para pagar a fin de mes sin sumar a mano.</td></tr>
+    <tr><td><b>Por servicio</b></td>
+        <td>Cuánto se vendió de cada valor del catálogo. Los valores marcados como descuento restan,
+            así el total cuadra con lo cobrado. Sirve para saber qué se vende y qué no.</td></tr>
+    <tr><td><b>Por método de pago</b></td>
+        <td>Cuánto entró y cuánto salió por efectivo, transferencia, tarjeta, etc., y cuánto queda en cada uno.
+            Sirve para cuadrar con el banco.</td></tr>
+  </table>
+
+  <figure class="w72">
+    <img src="shots/38-reporte-guia.png" alt="">
+    <figcaption><b>Por guía.</b> Lo que generó cada uno, lo que se le pagó y el saldo que queda.</figcaption>
+  </figure>
+
+  <figure class="w72">
+    <img src="shots/39-reporte-servicio.png" alt="">
+    <figcaption><b>Por servicio.</b> Qué se vende y qué no, con los descuentos restando.</figcaption>
+  </figure>
+
+  <figure class="w72">
+    <img src="shots/40-reporte-metodo-pago.png" alt="">
+    <figcaption><b>Por método de pago.</b> Entró, salió y queda en cada medio de pago.</figcaption>
+  </figure>
+
+  <div class="ojo">
+    <span class="etiqueta">Un guía solo ve lo suyo</span>
+    <p>Si le das a un guía el informe <b>Por guía</b>, va a ver únicamente sus propias salidas y sus propios
+    pagos, con un aviso que se lo recuerda. Eso no depende de la pantalla: lo impide la base de datos,
+    así que no hay forma de que vea los datos de otro guía ni los ingresos de la empresa.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 11 ══════════════════ -->
+<section>
+  <h2 id="cap-11"><span class="num">Capítulo 11</span>Importar desde Google Calendar</h2>
+
+  <p>Sirve para empresas que todavía agendan en Google Calendar: trae los eventos de un día y los convierte
+  en reservas, sin volver a escribirlas.</p>
+
+  <figure class="w92">
+    <img src="shots/23-importar-calendar.png" alt="">
+    <figcaption><b>Importar Calendar.</b> Se elige la fecha y se busca.</figcaption>
+  </figure>
+
+  <ol class="pasos">
+    <li>Elige la <b>fecha</b> a importar y toca <b>Buscar</b>.</li>
+    <li>El sistema lista los eventos de ese día y marca los que ya fueron importados antes.</li>
+    <li>Revisa lo que detectó: nombre, hora, cantidad y los clientes que venían en la descripción del evento.</li>
+    <li>Importa. Cada evento se convierte en una reserva con su horario correspondiente.</li>
+  </ol>
+
+  <p>Un evento ya importado no se duplica: el sistema recuerda cuál evento de Calendar generó cuál reserva.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Estado de esta función</span>
+    <p>La importación necesita que la empresa tenga configuradas sus credenciales de Google
+    (<code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> y <code>GOOGLE_REDIRECT_URI</code>).
+    <b>Hoy no están configuradas</b>, así que la pantalla existe pero no trae eventos hasta que se conecten.
+    No afecta al resto del sistema.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 12 ══════════════════ -->
+<section>
+  <h2 id="cap-12"><span class="num">Capítulo 12</span>API de integración</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-api.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>La API de integracion</figcaption>
+</figure>
+
+  <p>Permite que la página web de la empresa <b>cree la reserva sola</b> cuando un cliente compra y paga en línea:
+  la reserva aparece en la agenda, con su pago registrado, y los links de ficha vuelven listos para mandárselos
+  al cliente en el mismo correo de confirmación.</p>
+
+  <figure class="w170">
+    <img src="shots/27-docs-api-p1.png" alt="">
+    <figcaption><b>Documentación pública</b> en <code>/docs/api</code>: se abre sin cuenta, para que la lea quien programe la web.</figcaption>
+  </figure>
+
+  <h3>El token</h3>
+  <p>Cada empresa tiene su propio token, que entrega el administrador del sistema desde el panel de empresas.
+  Va en la cabecera de cada llamada:</p>
+  <pre>Authorization: Bearer rsv_1a2b3c...</pre>
+  <p>La empresa sale del token: no se manda en el cuerpo y un token nunca puede tocar datos de otra empresa.
+  El token <b>se muestra una sola vez</b> al crearlo. Si se pierde o se filtra, se revoca y se genera otro.</p>
+
+  <div class="ojo">
+    <span class="etiqueta">Dónde va el token</span>
+    <p>En el <b>servidor</b> de tu web, nunca en el JavaScript del navegador ni en el repositorio de código:
+    quien lo tenga puede crear reservas a tu nombre. La API no habilita CORS justamente para eso.</p>
+  </div>
+
+  <h3>Crear una reserva</h3>
+  <pre>POST /api/v1/reservas
+
+{
+  "nombre": "Juan Pérez",
+  "telefono": "56912345678",
+  "fecha": "2026-11-05",
+  "hora": "12:00",
+  "cantidad": 2,
+  "servicios": [9, 9],
+  "pago": { "monto": 40000, "metodo": "Transferencia" },
+  "personas": [
+    { "nombre": "Juan Pérez", "edad": 34, "peso": 78 },
+    { "nombre": "Ana Soto" }
+  ],
+  "referencia": "orden-4821"
+}</pre>
+
+  <table>
+    <tr><th>Campo</th><th>Obligatorio</th><th>Qué es</th></tr>
+    <tr><td><code>nombre</code></td><td>Sí</td><td>Quien reserva.</td></tr>
+    <tr><td><code>telefono</code></td><td>Sí</td><td>Solo dígitos; se limpian espacios, + y guiones.</td></tr>
+    <tr><td><code>fecha</code></td><td>Sí</td><td>Día de la salida, <code>YYYY-MM-DD</code>.</td></tr>
+    <tr><td><code>hora</code></td><td>Sí</td><td>Uno de los horarios de la empresa, <code>HH:MM</code>. Alternativa: <code>horario_id</code>.</td></tr>
+    <tr><td><code>cantidad</code></td><td>Sí</td><td>Cuántas personas.</td></tr>
+    <tr><td><code>servicios</code></td><td>No</td><td>Un id por unidad: dos salidas iguales son <code>[9, 9]</code>.</td></tr>
+    <tr><td><code>pago</code></td><td>No</td><td><code>monto</code> y <code>metodo</code> con el nombre exacto de un método de la empresa.</td></tr>
+    <tr><td><code>personas</code></td><td>No</td><td>Nombre, edad y peso de cada cliente.</td></tr>
+    <tr><td><code>referencia</code></td><td>No</td><td>Tu número de orden. Repetirla no duplica la reserva.</td></tr>
+  </table>
+
+  <p>La respuesta trae el id de la reserva y <b>un link de ficha por persona</b>, listo para mandar:</p>
+  <pre>{
+  "id": 65,
+  "creada": true,
+  "fichas": [
+    { "nombre": "Juan Pérez", "url": "https://tuempresa.../ficha/86dd.../juan-perez" },
+    { "nombre": "Ana Soto",   "url": "https://tuempresa.../ficha/4687.../ana-soto" }
+  ]
+}</pre>
+
+  <h3>Consultar el catálogo</h3>
+  <p><code>GET /api/v1/catalogo</code> devuelve los horarios, servicios y métodos de pago de la empresa,
+  para armar el formulario de la web con datos siempre al día.</p>
+
+  <h3>Errores</h3>
+  <table>
+    <tr><th>Código</th><th>Qué pasó</th></tr>
+    <tr><td><b>401</b></td><td>Token ausente, revocado o inválido.</td></tr>
+    <tr><td><b>400</b></td><td>Falta un dato, o el horario / servicio / método no existe en esa empresa. El mensaje dice cuáles sí existen.</td></tr>
+    <tr><td><b>500</b></td><td>Error del sistema. Se puede reintentar con la misma <code>referencia</code>: no se duplica nada.</td></tr>
+  </table>
+
+  <p>La documentación completa, siempre actualizada, está en <code>/docs/api</code> de la dirección de la empresa.</p>
+</section>
+
+<!-- ══════════════════ 13 ══════════════════ -->
+<section>
+  <h2 id="cap-13"><span class="num">Capítulo 13</span>Panel de empresas</h2>
+<figure class="video-web">
+  <video controls preload="metadata" playsinline>
+    <source src="video/clip-panel.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <figcaption>El panel de empresas</figcaption>
+</figure>
+
+  <p>Es la pantalla del <b>administrador del sistema</b> (quien provee el servicio), no de las empresas clientes.
+  Vive en su propia dirección —<code>admin.&lt;dominio&gt;</code>— y solo entra ahí ese usuario:
+  cualquier otro recibe un rechazo aunque tenga cuenta válida.</p>
+
+  <figure class="w170">
+    <img src="shots/29-panel-empresas-p1.png" alt="">
+    <figcaption><b>Panel de empresas:</b> resumen general y una tarjeta por empresa.</figcaption>
+  </figure>
+
+  <h3>Lo que muestra de cada empresa</h3>
+  <ul>
+    <li>Usuarios y reservas totales, y reservas de los últimos 30 días.</li>
+    <li>Salidas y clientes de los últimos 30 días, y cuánto se cobró en ese período.</li>
+    <li>Fichas firmadas y pendientes.</li>
+    <li>Último acceso de cualquiera de sus usuarios — sirve para ver quién está usando el sistema y quién no.</li>
+  </ul>
+
+  <h3>Crear una empresa</h3>
+  <ol class="pasos">
+    <li><b>+ Nueva empresa</b>.</li>
+    <li><b>Nombre</b> y <b>slug</b>: el slug es el subdominio (minúsculas, números y guiones).</li>
+    <li><b>Rubro</b>: al elegirlo se muestra un previo de cómo hablará la app (“Pagos a pilotos”, “Nuevo pasajero”…).</li>
+    <li><b>Logo</b> (una URL de imagen) y <b>color</b>, que es con lo que se pinta su pantalla de acceso.</li>
+    <li>Opcionalmente, el <b>primer usuario administrador</b>: nombre, correo y contraseña. Queda con rol Admin.</li>
+  </ol>
+  <p>Al crearse la empresa nacen sus tres roles: <b>Admin</b>, el del guía según el rubro, y <b>Coordinador</b>;
+  los dos últimos, restringidos.</p>
+
+  <figure class="w170">
+    <img src="shots/30-panel-empresa-detalle-p2.png" alt="">
+    <figcaption><b>Detalle de una empresa:</b> KPI, botones de soporte y datos editables.</figcaption>
+  </figure>
+
+  <figure class="w170">
+    <img src="shots/30-panel-empresa-detalle-p3.png" alt="">
+    <figcaption><b>Más abajo:</b> usuarios de la empresa y tokens de la API.</figcaption>
+  </figure>
+
+  <h3>Administrar una empresa sin salir del panel</h3>
+  <p>Dos botones:</p>
+  <ul>
+    <li><b>Administrar esta empresa →</b> deja la sesión apuntando a esa empresa y abre la aplicación normal
+        desde el mismo panel. Es la forma de dar soporte sin pedirle la contraseña a nadie.</li>
+    <li><b>Abrir en su subdominio ↗</b> hace lo mismo pero en la dirección propia de la empresa.</li>
+  </ul>
+  <p>Mientras se está administrando una empresa, una franja amarilla lo recuerda arriba de la pantalla,
+  con un link para volver al panel.</p>
+
+  <h3>Usuarios y tokens</h3>
+  <ul>
+    <li><b>+ Usuario</b> crea gente dentro de esa empresa, con sus roles.</li>
+    <li><b>Contraseña</b> fija una nueva contraseña a un usuario (mínimo seis caracteres): es lo que se usa
+        cuando alguien pierde la suya.</li>
+    <li><b>Bloquear</b> le quita el acceso sin borrar nada, y se revierte igual de rápido.</li>
+    <li><b>API de reservas</b>: se crea un token con un nombre descriptivo (“web wordpress”), <b>se copia en ese
+        momento</b> —después no se vuelve a mostrar— y se puede revocar cuando se quiera.</li>
+  </ul>
+
+  <div class="nota">
+    <span class="etiqueta">Editar una empresa</span>
+    <p>Desde el mismo detalle se cambian nombre, rubro, logo, color y si está <b>activa</b>. Desactivarla es
+    la forma de suspender a un cliente sin borrar su información.</p>
+  </div>
+
+  <h3>Cobros de la plataforma</h3>
+  <p>En el panel, arriba a la derecha, <b>💰 Cobros</b> lleva la cuenta de lo que cada empresa paga por usar
+  el sistema. Arriba muestra el <b>ingreso mensual</b> (y su equivalente al año), cuántas empresas hay en cada
+  estado y las que vencen en los próximos 15 días. Abajo, una tarjeta por empresa con su estado en color.</p>
+  <table>
+    <tr><th>Estado</th><th>Qué significa</th></tr>
+    <tr><td><b>Al día</b></td><td>Pagado hasta una fecha que todavía no llega.</td></tr>
+    <tr><td><b>En prueba</b></td><td>Los 30 días gratis.</td></tr>
+    <tr><td><b>Vencida</b></td><td>Pasó la fecha: la empresa ve una franja amarilla durante 7 días.</td></tr>
+    <tr><td><b>Suspendida</b></td><td>Pasaron los 7 días: su sistema queda bloqueado hasta que se registre el pago.</td></tr>
+    <tr><td><b>Cortesía</b></td><td>No se cobra y no vence nunca.</td></tr>
+    <tr><td><b>Sin cobrar</b></td><td>No tiene plan asignado: no se cobra ni se suspende.</td></tr>
+  </table>
+  <p>Al tocar una empresa se elige el <b>plan</b> (mensual $25.000, semestral $127.500, anual $240.000,
+  fundador $200.000 al año, prueba o cortesía, todo con IVA incluido), que propone su precio; el
+  <b>precio pactado</b> se puede cambiar si se acordó otro. <b>Registrar pago</b> pide fecha, monto, método y
+  hasta cuándo cubre (lo calcula solo según el plan) y deja a la empresa al día en el momento.
+  <b>Dejar de cobrar</b> la saca del cobro sin borrar sus pagos anteriores.</p>
+  <div class="ojo">
+    <span class="etiqueta">La suspensión no deja botados a los pasajeros</span>
+    <p>Una empresa suspendida no puede usar el sistema, pero sus links de ficha y la API de su página web
+    siguen funcionando, y no se borra nada. El administrador del sistema sigue entrando, con una franja
+    roja que avisa que esa empresa está suspendida.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ 14 ══════════════════ -->
+<section>
+  <h2 id="cap-14"><span class="num">Capítulo 14</span>Preguntas frecuentes y límites conocidos</h2>
+
+  <h3>Preguntas frecuentes</h3>
+
+  <h4>En Balsas de hoy aparece “Sin balsa”.</h4>
+  <p>Hay tripulantes sin guía asignado. Abre la reserva en Hoy y asígnales uno con el botón verde de la balsa.</p>
+
+  <h4>Una balsa sale en rojo.</h4>
+  <p>Ese guía lleva más tripulantes de los que permite el grado: 8 hasta grado III (10 con balsas de 16 pies o 15 con
+  4 pontones) y 6 en grado IV o V. Pasa algunos a otro guía. Si tus balsas son más grandes, cámbialo en Varios → Rafting.</p>
+
+  <h4>La ficha no acepta la edad de un niño.</h4>
+  <p>Está bajo la edad mínima del grado de esa salida: 8 años hasta grado III, 14 en grado IV y V. Revisa que el horario
+  tenga el grado correcto en Varios → Horarios.</p>
+
+  <h4>La ficha pide experiencia y el cliente nunca ha bajado.</h4>
+  <p>En grado IV y V la norma pide experiencia previa en grado III. O el cliente baja primero un tramo más fácil, o el
+  horario no es de grado IV.</p>
+
+  <h4>La ficha firmada no tiene hora de llegada.</h4>
+  <p>Se toma del botón <b>Terminó</b> de Balsas de hoy. Si no se tocó, queda en blanco; se puede escribir la hora a mano
+  en esa misma tarjeta.</p>
+
+  <h4>La ficha firmada no tiene el RUT del guía.</h4>
+  <p>El guía no lo ha escrito en Mi cuenta. Cuando lo escriba, aparece también en las fichas ya firmadas.</p>
+
+  <h4>¿Dónde anoto un reclamo de un cliente?</h4>
+  <p>En Varios → Incidentes y reclamos, o desde Balsas de hoy con <b>Anotar incidente, accidente o reclamo</b>.</p>
+
+  <h4>Me faltan tarjetas en el menú.</h4>
+  <p>Es el rol. Cada rol ve las secciones que el administrador le marcó en Varios → Roles, y Usuarios
+  lo ve solo el Admin.</p>
+
+  <h4>¿Mi empresa ve mi libro de descensos?</h4>
+  <p>No. El libro es de cada guía. La empresa ve, en sus pantallas, solo las bajadas hechas con ella.</p>
+
+  <h4>Me sacó del sistema y tuve que entrar de nuevo.</h4>
+  <p>Es normal: la sesión dura 24 horas desde que entraste.</p>
+
+  <h4>Mandé un solo link y firmó una sola persona del grupo.</h4>
+  <p>El link es uno por reserva y lo primero que pregunta es <b>quién eres</b>: cada integrante toca su nombre y llena la
+  suya. Si alguien no está en la lista, usa <b>+ No estoy en la lista</b>.</p>
+
+  <h4>Firmó la ficha pero no aparece como firmada.</h4>
+  <p>La pantalla se refresca sola cada quince segundos. Si igual no aparece, abre <b>registro</b> en esa ficha:
+  ahí quedan los intentos fallidos con su motivo.</p>
+
+  <h4>¿Dónde veo una ficha de hace meses?</h4>
+  <p>En <b>Varios → Fichas firmadas</b>: búscala por nombre o RUT, o acota por fechas, y descárgala en PDF.</p>
+
+  <h4>Me equivoqué y marqué una bajada como hecha.</h4>
+  <p>Se desmarca con el mismo botón, tanto en la agenda como en la pestaña Hoy.</p>
+
+  <h3>Límites conocidos, hoy</h3>
+  <table>
+    <tr><th>Tema</th><th>Situación</th></tr>
+    <tr><td>Texto de la ficha de rafting</td><td>Cubre el contenido mínimo del D.S. 19; falta la revisión de un abogado.</td></tr>
+    <tr><td>Cobro en línea</td><td>Implementado, pero sin una vuelta completa probada con credenciales reales de Mercado Pago.</td></tr>
+    <tr><td>Importar Calendar</td><td>Faltan las credenciales de Google. La pantalla existe y no trae eventos hasta configurarlas.</td></tr>
+    <tr><td>Provisión de fin de mes</td><td>Fija en $15.000 por salida dentro del código; no se configura desde la aplicación.</td></tr>
+    <tr><td>Avisos de la norma</td><td>Cupos, seguridad y edades se avisan y la ficha los exige, pero el sistema no impide que una balsa salga sobre su cupo: la decisión en el río es del guía.</td></tr>
+  </table>
+
+  <p style="margin-top:10mm; color:#5b6b65; font-size:9.5pt; text-align:center">
+    Manual del sistema de reservas <b class="marca">reserva<span style="color:#24914c">ps</span></b> ·
+    edición rafting · 9 de diciembre de 2026
+  </p>
+</section>
+
+
+<footer class="pie-web">
+  <p>Manual del sistema de reservas <b>reservaps</b> · <a href="/">la web de Reservaps</a> ·
+     <a href="manual-reservaps-rafting.pdf">versión en PDF</a></p>
+</footer>
+</body>
+</html>

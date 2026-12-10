@@ -88,7 +88,7 @@ export default function PorPiloto() {
             <div className="rounded-2xl p-4 text-white" style={{ background: 'linear-gradient(135deg,#0d2b5c,#1a4a85)' }}>
               <div className="flex items-baseline justify-between mb-2">
                 <span className="font-bold text-sm uppercase tracking-wide">Total {j.operador_plural}</span>
-                <span className="text-xs text-[#7aafd4]">{tot.vuelos} vuelos</span>
+                <span className="text-xs text-[#7aafd4]">{tot.vuelos} {j.actividad_plural}</span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div><p className="text-xs text-[#7aafd4]">Generó</p><p className="font-bold text-sm">{fmtCLP(tot.genero)}</p></div>
