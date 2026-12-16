@@ -262,7 +262,7 @@
   </div>
   <div class="pie">
     <p><b class="marca" style="font-size:13pt">reserva<span style="color:var(--fluor)">ps</span></b></p>
-    <p>Versión del manual: 18 de octubre de 2026 · Capturas tomadas de la versión de demostración.</p>
+    <p>Versión del manual: 15 de diciembre de 2026 · Capturas tomadas de la versión de demostración.</p>
   </div>
 </div>
 
@@ -285,7 +285,7 @@
     <li><a href="#cap-8">Usuarios y roles</a><small>Crear gente, asignar roles, bloquear, Mi cuenta y la bitácora del guía</small></li>
     <li><a href="#cap-9">Varios: la configuración</a><small>Horarios, valores, roles, métodos de pago y cobro en línea</small></li>
     <li><a href="#cap-10">Reportería</a><small>Cuadre del día, resúmenes por período, por guía, por servicio y por método</small></li>
-    <li><a href="#cap-11">Importar desde Google Calendar</a><small>Traer reservas agendadas fuera del sistema</small></li>
+    <li><a href="#cap-11">Reserva en línea</a><small>La página donde el cliente reserva solo, el cupo por horario y confirmar los pedidos</small></li>
     <li><a href="#cap-12">API de integración</a><small>Que tu web cree la reserva al cobrar</small></li>
     <li><a href="#cap-13">Panel de empresas</a><small>Solo para el administrador del sistema</small></li>
     <li><a href="#cap-14">Preguntas frecuentes y límites conocidos</a><small>Lo que conviene saber antes de preguntar</small></li>
@@ -447,8 +447,7 @@
     <tr><td><b>Reservas</b></td><td>La agenda y la pestaña del día de operación</td><td>4 y 5</td></tr>
     <tr><td><b>Guías</b></td><td>Lo que hizo cada guía y lo que se le debe</td><td>7</td></tr>
     <tr><td><b>Mi bitácora</b></td><td>Tus propias salidas, las que hiciste fuera del sistema y tus horas (empresas de parapente)</td><td>8</td></tr>
-    <tr><td><b>Varios</b></td><td>Horarios, valores, roles, métodos de pago, cobro en línea, Google Calendar, fichas firmadas y quién hizo qué</td><td>9</td></tr>
-    <tr><td><b>Importar Calendar</b></td><td>Traer reservas desde Google Calendar</td><td>11</td></tr>
+    <tr><td><b>Varios</b></td><td>Horarios, valores, roles, métodos de pago, cobro en línea, página de reservas, fichas firmadas y quién hizo qué</td><td>9 y 11</td></tr>
     <tr><td><b>Reportería</b></td><td>El cuadre del día y los informes por período</td><td>10</td></tr>
     <tr><td><b>Panel de empresas</b></td><td>Solo lo ve el administrador del sistema</td><td>13</td></tr>
   </table>
@@ -497,7 +496,7 @@
 
   <p>Es el corazón del sistema. Tiene tres pestañas: <b>Agenda</b>, que es el listado por días;
   <b>Hoy</b>, que es el paso a paso de la jornada (capítulo 5); y <b>Espera</b>, con lo que quedó
-  por reagendar. Agenda y Hoy muestran los mismos datos: lo que se cambia en una aparece en la otra
+  por reagendar y las reservas que piden los clientes desde la página de reservas (capítulo 11). Agenda y Hoy muestran los mismos datos: lo que se cambia en una aparece en la otra
   al cambiar de pestaña, sin recargar. Y el sistema recuerda la última que usaste: si trabajas en
   Hoy, Reservas vuelve a abrir en Hoy.</p>
 
@@ -1282,14 +1281,14 @@
     <figcaption><b>Roles, abajo.</b> Los cinco informes de Reportería, cada uno con su casilla.</figcaption>
   </figure>
   <p>Debajo de cada rol están las secciones del menú que puede ver: <b>Reservas</b>, <b>Guías</b>
-  (o pilotos, según tu rubro), <b>Varios</b>, <b>Importar Calendar</b> y los cinco informes de
+  (o pilotos, según tu rubro), <b>Varios</b> y los cinco informes de
   <b>Reportería</b>, cada uno con su propia casilla.
   Marcas o desmarcas y queda guardado al instante; quien tenga ese rol lo nota la próxima vez que abra el menú.</p>
   <ul>
     <li><b>Admin</b> es el rol de base: aparece todo marcado y en gris, sin Editar ni Borrar. Así nadie
     se queda afuera de su propia empresa.</li>
     <li>Los demás roles se agregan, se renombran, se borran y se configuran. Los nuevos nacen con
-    Reservas, Guías, Varios e Importar Calendar marcados, y sin ningún informe.</li>
+    Reservas, Guías y Varios marcados, y sin ningún informe.</li>
     <li><b>Cada informe se marca por separado.</b> Así le puedes dar a un guía el informe
     <i>Por guía</i> —donde ve solo lo suyo— sin mostrarle los ingresos de la empresa.</li>
     <li><b>Usuarios</b> no aparece en la lista: crear y quitar gente es siempre del Admin.</li>
@@ -1514,32 +1513,84 @@
 
 <!-- ══════════════════ 11 ══════════════════ -->
 <section>
-  <h2 id="cap-11"><span class="num">Capítulo 11</span>Importar desde Google Calendar</h2>
+  <h2 id="cap-11"><span class="num">Capítulo 11</span>Reserva en línea</h2>
 
-  <p>Sirve para empresas que todavía agendan en Google Calendar: trae los eventos de un día y los convierte
-  en reservas, sin volver a escribirlas.</p>
+  <p>Cada empresa tiene una página pública de reservas en su propio subdominio, por ejemplo
+  <code>tuempresa.reservaps.cl/reservar</code>. El cliente la abre desde el celular <b>sin crear cuenta</b>,
+  elige día, horario, personas y servicios, y deja su nombre y WhatsApp. La reserva <b>no entra directo a la
+  agenda</b>: llega a la pestaña <b>Espera</b> como <i>por confirmar</i>, y alguien de la empresa la acepta o la
+  rechaza.</p>
 
-  <figure class="w92">
-    <img src="shots/23-importar-calendar.png" alt="">
-    <figcaption><b>Importar Calendar.</b> Se elige la fecha y se busca.</figcaption>
+  <div class="nota"><span class="etiqueta">Por qué hay que confirmarla</span>
+  <p>La página la puede llenar cualquiera. Si los pedidos entraran solos, uno falso o equivocado ocuparía un
+  lugar real y le asignaría un guía. Mientras está por confirmar no aparece en la agenda, en Hoy, en los informes
+  ni en el pago a los guías. Sí ocupa cupo, para que dos clientes no tomen el mismo último lugar.</p></div>
+
+  <h3>11.1 Compartir el link</h3>
+  <p>En <b>Varios</b> está <b>🌐 Página de reservas</b> (se ve en la captura del capítulo 9), que abre la página tal
+  como la ve el cliente. Copia esa dirección y ponla en la bio de Instagram, en tu web o en la respuesta automática
+  de WhatsApp.</p>
+
+  <h3>11.2 Lo que ve el cliente</h3>
+  <ul>
+    <li><b>Fecha</b> desde hoy y dentro del próximo año. Hoy solo ofrece las salidas que todavía no parten.</li>
+    <li><b>Horario</b>: si le pusiste cupo, muestra los lugares libres; lleno dice <i>Completo</i> y no se puede elegir.</li>
+    <li><b>Servicios</b>: los valores que se cobran al pasajero, con su precio y el total. Los <i>descuentos</i>
+    no aparecen: esos los aplica la empresa.</li>
+    <li><b>Nombre y WhatsApp</b> (9 dígitos, con o sin +56). Hasta 30 personas por pedido.</li>
+  </ul>
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots/51-reservar.png" alt="">
+      <figcaption><b>Al entrar.</b> 12:00 con 6 lugares, 15:00 completo.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/51-reservar-llena.png" alt="">
+      <figcaption><b>Lista para enviar.</b> 2 personas, dos vuelos y una cámara.</figcaption>
+    </figure>
+  </div>
+  <p>Si falta algo, el botón lo dice en rojo. Lo mismo con lo que revisa el sistema, como el cupo o una fecha pasada.</p>
+  <figure class="w92"><img src="shots/51-reservar-error.png" alt=""></figure>
+  <figure class="w72">
+    <img src="shots/51-reservar-listo.png" alt="">
+    <figcaption><b>Enviada.</b> El cliente sabe que falta la confirmación y que llegará por WhatsApp.</figcaption>
   </figure>
 
-  <ol class="pasos">
-    <li>Elige la <b>fecha</b> a importar y toca <b>Buscar</b>.</li>
-    <li>El sistema lista los eventos de ese día y marca los que ya fueron importados antes.</li>
-    <li>Revisa lo que detectó: nombre, hora, cantidad y los clientes que venían en la descripción del evento.</li>
-    <li>Importa. Cada evento se convierte en una reserva con su horario correspondiente.</li>
-  </ol>
+  <h3>11.3 Cupo por horario</h3>
+  <p>En <b>Varios → Horarios</b>, al editar un horario, está <b>Cupo en la página de reservas</b>: cuántas personas
+  se pueden pedir por la web para esa salida en un mismo día. Vacío = sin límite.</p>
+  <ul>
+    <li>Cuentan todas las reservas de esa salida: las cargadas a mano y las que esperan confirmación.</li>
+    <li>Solo frena a la página. Tú puedes seguir cargando más a mano si tienes más guías.</li>
+  </ul>
+  <figure class="w92">
+    <img src="shots/52-horario-cupo.png" alt="">
+    <figcaption><b>Editar horario</b> con su cupo.</figcaption>
+  </figure>
 
-  <p>Un evento ya importado no se duplica: el sistema recuerda cuál evento de Calendar generó cuál reserva.</p>
-
-  <div class="ojo">
-    <span class="etiqueta">Estado de esta función</span>
-    <p>La importación necesita que la empresa tenga configuradas sus credenciales de Google
-    (<code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> y <code>GOOGLE_REDIRECT_URI</code>).
-    <b>Hoy no están configuradas</b>, así que la pantalla existe pero no trae eventos hasta que se conecten.
-    No afecta al resto del sistema.</p>
+  <h3>11.4 Confirmar o rechazar</h3>
+  <p>Los pedidos llegan a <b>Reservas → Espera</b>, arriba de todo, marcados <i>🌐 Pedida por la web · por
+  confirmar</i>. La pestaña muestra un número naranjo con cuántos hay pendientes.</p>
+  <div class="dos">
+    <figure class="w72">
+      <img src="shots/53-espera.png" alt="">
+      <figcaption><b>Espera</b> con dos pedidos de la web.</figcaption>
+    </figure>
+    <figure class="w72">
+      <img src="shots/53-agenda.png" alt="">
+      <figcaption><b>Confirmada:</b> ya está en la agenda del domingo.</figcaption>
+    </figure>
   </div>
+  <ol class="pasos">
+    <li><b>Confirmar</b> la pasa a la agenda en su fecha y horario, y abre WhatsApp con el mensaje listo: la
+    confirmación y el link de fichas de la reserva (cada pasajero elige su nombre y firma la suya).</li>
+    <li><b>Rechazar</b> pregunta antes y la deja cancelada con el motivo <i>"Rechazada (pedida por la web)"</i>,
+    a la vista en Quién hizo qué. Al cliente avísale tú: el botón verde <b>WhatsApp</b> de la tarjeta abre el chat.</li>
+  </ol>
+  <div class="ojo"><span class="etiqueta">Ojo</span>
+  <p>Hoy no llega correo ni notificación cuando entra un pedido: se ve al abrir Reservas, con el número naranjo.
+  Revísalo varias veces al día en temporada.</p></div>
+  <p>Al confirmarla, asígnale guía igual que a cualquier reserva (capítulo 5).</p>
 </section>
 
 <!-- ══════════════════ 12 ══════════════════ -->
@@ -1804,10 +1855,6 @@
     <tr>
       <td>Cobro en línea</td>
       <td>Implementado, pero sin una vuelta completa probada con credenciales reales de Mercado Pago.</td>
-    </tr>
-    <tr>
-      <td>Importar Calendar</td>
-      <td>Faltan las credenciales de Google. La pantalla existe y no trae eventos hasta configurarlas.</td>
     </tr>
     <tr>
       <td>Provisión de fin de mes</td>
