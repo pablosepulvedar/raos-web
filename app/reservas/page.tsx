@@ -83,7 +83,7 @@ export default function Reservas() {
 
   const marcarVolo = async (r: Reserva, e: React.MouseEvent) => {
     e.stopPropagation()
-    const msg = r.volo ? `¿Desmarcar vuelo de ${r.nombre}?` : `¿Ya voló ${r.nombre}?`
+    const msg = r.volo ? `¿Desmarcar ${j.actividad} de ${r.nombre}?` : `¿Ya ${j.realizado} ${r.nombre}?`
     if (!confirm(msg)) return
     setMarcandoVolo(r.id)
     await sb.from('reservas').update({ volo: !r.volo }).eq('id', r.id)

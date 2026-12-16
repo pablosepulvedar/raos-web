@@ -171,7 +171,7 @@ export default function Valores() {
           <label className="block text-[#1e5a96] font-bold text-sm mb-1">Servicio</label>
           <input
             className="w-full border border-[#b0cce8] rounded-lg p-3 text-sm mb-3 bg-white"
-            placeholder="vuelo normal"
+            placeholder={`${j.actividad} normal`}
             value={servicio}
             onChange={(e) => setServicio(e.target.value)}
           />
@@ -189,7 +189,7 @@ export default function Valores() {
 
           <div className="border border-[#b0cce8] rounded-lg px-3 mb-4 divide-y divide-[#e8f0f7]">
             <Toggle value={piloto} onChange={setPiloto} label={`Aplica a ${j.operador}`} />
-            <Toggle value={pasajero} onChange={setPasajero} label="Aplica a pasajero" />
+            <Toggle value={pasajero} onChange={setPasajero} label={`Aplica a ${j.cliente}`} />
             <Toggle value={descuento} onChange={setDescuento} label="Es descuento (resta del total)" />
           </div>
 

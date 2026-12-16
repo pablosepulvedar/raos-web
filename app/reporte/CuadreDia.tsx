@@ -14,7 +14,7 @@ type ReservaDetalle = {
   reserva_pagos: { id: number; monto: number; metodos_pago: { nombre: string } | null }[]
 }
 type PilotoVuelo = {
-  perfil_id: string; nombre: string; vuelos: number
+  perfil_id: string; nombre: string; vuelos: number; bajadas: number   // bajadas = salidas distintas (horarios)
   servicios: { servicio: string; monto: number; cantidad: number }[]
 }
 type GastoExtra        = { id: number; descripcion: string; monto: number; tipo: 'ingreso' | 'gasto'; metodos_pago: { nombre: string } | null }
@@ -71,7 +71,7 @@ export default function CuadreDia() {
     // Reservas del día
     const { data: resData } = await sb
       .from('reservas')
-      .select('id, nombre, cantidad, abono, horarios(horario), reserva_servicios(id, valores(servicio, monto, descuento)), reserva_pagos(id, monto, metodos_pago(nombre))')
+      .select('id, nombre, cantidad, abono, horario_id, horarios(horario), reserva_servicios(id, valores(servicio, monto, descuento)), reserva_pagos(id, monto, metodos_pago(nombre))')
       .eq('fecha', fecha)
       // Las que están por reagendar no son del día: no cuentan ni ellas ni sus pagos
       .is('espera_at', null)
@@ -79,6 +79,8 @@ export default function CuadreDia() {
     setReservas((resData || []) as unknown as ReservaDetalle[])
 
     const resIds = (resData || []).map((r: any) => r.id)
+    const horarioDe: Record<number, number | null> = {}
+    ;(resData || []).forEach((r: any) => { horarioDe[r.id] = r.horario_id })
 
     // Pilotos
     if (resIds.length > 0) {
@@ -88,11 +90,12 @@ export default function CuadreDia() {
         .in('reserva_id', resIds)
         .not('perfil_id', 'is', null)
 
-      const pilotoMap: Record<string, { nombre: string; vuelos: number; reservaIds: number[] }> = {}
+      const pilotoMap: Record<string, { nombre: string; vuelos: number; horarios: Set<number | null>; reservaIds: number[] }> = {}
       ;(rps || []).forEach((row: any) => {
         const pid = row.perfil_id; const nombre = row.perfiles?.nombre || 'Sin nombre'
-        if (!pilotoMap[pid]) pilotoMap[pid] = { nombre, vuelos: 0, reservaIds: [] }
+        if (!pilotoMap[pid]) pilotoMap[pid] = { nombre, vuelos: 0, horarios: new Set(), reservaIds: [] }
         pilotoMap[pid].vuelos++
+        pilotoMap[pid].horarios.add(horarioDe[row.reserva_id])
         if (!pilotoMap[pid].reservaIds.includes(row.reserva_id)) pilotoMap[pid].reservaIds.push(row.reserva_id)
       })
 
@@ -115,7 +118,7 @@ export default function CuadreDia() {
 
         setPilotos(pilotoIds.map(pid => ({
           perfil_id: pid, nombre: pilotoMap[pid].nombre,
-          vuelos: pilotoMap[pid].vuelos, servicios: srvMap[pid] || []
+          vuelos: pilotoMap[pid].vuelos, bajadas: pilotoMap[pid].horarios.size, servicios: srvMap[pid] || []
         })))
       } else { setPilotos([]) }
     } else { setPilotos([]) }
@@ -383,7 +386,7 @@ export default function CuadreDia() {
             {/* ── Dónde se voló: decide lo que cobra el lugar ── */}
             {sitios.length > 0 && (
               <div className={sectionCls}>
-                <p className={titleCls}>🏔️ Dónde se voló</p>
+                <p className={titleCls}>🏔️ Sitio del día</p>
                 <select
                   value={sitioDelDia ?? ''}
                   onChange={e => elegirSitio(e.target.value ? Number(e.target.value) : null)}
@@ -392,7 +395,7 @@ export default function CuadreDia() {
                     El de siempre{sitios.find(x => x.predeterminado) ? ` (${sitios.find(x => x.predeterminado)!.nombre})` : ''}
                   </option>
                   {sitios.map(x => (
-                    <option key={x.id} value={x.id}>{x.nombre} · {fmtCLP(x.costo)} por {j.actividad}</option>
+                    <option key={x.id} value={x.id}>{x.nombre} · {fmtCLP(x.costo)} por {j.codigo === 'rafting' ? j.cliente : j.actividad}</option>
                   ))}
                 </select>
                 {sitio && (
@@ -600,7 +603,9 @@ export default function CuadreDia() {
                         <div className="flex justify-between items-start mb-1">
                           <div>
                             <p className="text-[#0d2b5c] font-bold text-sm">{p.nombre}</p>
-                            <p className="text-[#7aafd4] text-xs">{p.vuelos} {p.vuelos !== 1 ? j.actividad_plural : j.actividad}</p>
+                            <p className="text-[#7aafd4] text-xs">{j.codigo === 'rafting'
+                              ? `${p.bajadas} ${p.bajadas !== 1 ? j.actividad_plural : j.actividad} · ${p.vuelos} ${p.vuelos !== 1 ? j.cliente_plural : j.cliente}`
+                              : `${p.vuelos} ${p.vuelos !== 1 ? j.actividad_plural : j.actividad}`}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-extrabold text-sm" style={{ color:'#7e22ce' }}>{fmtCLP(devenga)}</p>

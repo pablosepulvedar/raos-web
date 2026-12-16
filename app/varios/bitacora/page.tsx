@@ -28,18 +28,22 @@ const COSA: Record<string, string> = {
   reservas: 'la reserva',
   reserva_pagos: 'un pago de la reserva',
   reserva_servicios: 'un servicio de la reserva',
-  reservas_personas: 'un pasajero de la reserva',
+  reservas_personas: 'una persona de la reserva',
   piloto_pagos: 'un pago a un guía',
   perfil_valores: 'un servicio de un guía',
   gastos_diarios: 'un gasto',
   fichas_riesgo: 'una ficha de riesgo',
   perfil_roles: 'un rol',
   pilotos: 'una ficha de guía',
+  descensos: 'el registro de una bajada',
+  equipos: 'un equipo',
+  incidentes: 'un incidente',
 }
 const VERBO = { alta: 'creó', cambio: 'cambió', baja: 'borró' } as const
 
 const CAMPO: Record<string, string> = {
   nombre: 'nombre', cantidad: 'cantidad', fecha: 'fecha', horario_id: 'horario',
+  perfil_id: 'guía', valor_id: 'servicio', inicio: 'inicio', termino: 'término',
   telefono: 'teléfono', abono: 'abono', volo: 'voló', monto: 'monto',
   metodo_pago_id: 'método de pago', activo: 'activo', aceptada_at: 'aceptación',
   motivo_cancelacion: 'motivo', borrada_at: 'cancelada', espera_at: 'por reagendar',

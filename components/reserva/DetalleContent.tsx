@@ -200,7 +200,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
   }
 
   const toggleVolo = async () => {
-    const msg = volo ? `¿Desmarcar vuelo de ${nombre}?` : `¿Ya voló ${nombre}?`
+    const msg = volo ? `¿Desmarcar ${j.actividad} de ${nombre}?` : `¿Ya ${j.realizado} ${nombre}?`
     if (!confirm(msg)) return
     setSavingVolo(true)
     const nuevoVolo = !volo
@@ -733,7 +733,7 @@ Sale de la agenda y deja de contar como ${j.actividad} realizada. La podrás rea
             <label className={labelCls}>Nombre *</label>
             <input className="w-full rounded-xl p-3 text-sm bg-white text-[#0d2b5c] mb-3"
               style={{ border:'1px solid #b0cce8' }}
-              value={pNombre} onChange={e=>setPNombre(e.target.value)} placeholder="Nombre del pasajero" />
+              value={pNombre} onChange={e=>setPNombre(e.target.value)} placeholder={`Nombre del ${j.cliente}`} />
 
             <div className="flex gap-3 mb-3">
               <div className="flex-1">

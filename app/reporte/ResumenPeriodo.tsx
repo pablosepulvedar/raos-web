@@ -9,13 +9,16 @@ import Rango, { mesActual, type Periodo } from './Rango'
 const fmtCLP = (v: number) => `$${Number(v).toLocaleString('es-CL')}`
 const fmtDia = (f: string) => new Date(f + 'T12:00:00').toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' })
 
-type Dia = { fecha: string; vuelos: number; cobrado: number; pilotos: number; gastos: number }
-type Reserva = { id: number; fecha: string; reserva_pagos?: { monto: number }[] }
+// vuelos = personas con guía (en parapente cada pasajero es un vuelo).
+// bajadas = balsas: una por guía y salida (fecha + horario); solo se muestra en rafting.
+type Dia = { fecha: string; vuelos: number; bajadas: number; cobrado: number; pilotos: number; gastos: number }
+type Reserva = { id: number; fecha: string; horario_id: number | null; reserva_pagos?: { monto: number }[] }
 type PorFecha = { fecha: string; monto: number; tipo?: string }
-type Persona = { reserva_id: number }
+type Persona = { reserva_id: number; perfil_id: string }
 
 export default function ResumenPeriodo() {
   const j = useJerga()
+  const rafting = j.codigo === 'rafting'
   const sb = useRef(createClient()).current
   const [p, setP] = useState<Periodo>(mesActual)
   const [dias, setDias] = useState<Dia[]>([])
@@ -24,7 +27,7 @@ export default function ResumenPeriodo() {
   const traer = async () => {
     setCargando(true)
     const { data: crudas } = await sb
-      .from('reservas').select('id, fecha, cantidad, reserva_pagos(monto)')
+      .from('reservas').select('id, fecha, horario_id, cantidad, reserva_pagos(monto)')
       .gte('fecha', p.desde).lte('fecha', p.hasta).is('espera_at', null)
     const reservas = (crudas ?? []) as unknown as Reserva[]
     const ids = reservas.map(r => r.id)
@@ -38,13 +41,20 @@ export default function ResumenPeriodo() {
 
     // Los vuelos se cuentan por pasajero con guía asignado, igual que el cuadre del día
     const fechaDe: Record<number, string> = {}
-    reservas.forEach(r => { fechaDe[r.id] = r.fecha })
+    const horarioDe: Record<number, number | null> = {}
+    reservas.forEach(r => { fechaDe[r.id] = r.fecha; horarioDe[r.id] = r.horario_id })
+    const balsas = new Set<string>()
 
     const mapa: Record<string, Dia> = {}
-    const fila = (f: string) => (mapa[f] ??= { fecha: f, vuelos: 0, cobrado: 0, pilotos: 0, gastos: 0 })
+    const fila = (f: string) => (mapa[f] ??= { fecha: f, vuelos: 0, bajadas: 0, cobrado: 0, pilotos: 0, gastos: 0 })
     reservas.forEach(r =>
       fila(r.fecha).cobrado += (r.reserva_pagos ?? []).reduce((s, x) => s + x.monto, 0))
-    ;((personas ?? []) as unknown as Persona[]).forEach(x => { const f = fechaDe[x.reserva_id]; if (f) fila(f).vuelos++ })
+    ;((personas ?? []) as unknown as Persona[]).forEach(x => {
+      const f = fechaDe[x.reserva_id]; if (!f) return
+      fila(f).vuelos++
+      const balsa = `${f}|${horarioDe[x.reserva_id]}|${x.perfil_id}`
+      if (!balsas.has(balsa)) { balsas.add(balsa); fila(f).bajadas++ }
+    })
     ;((pagosPilotos ?? []) as unknown as PorFecha[]).forEach(x => { fila(x.fecha).pilotos += x.monto })
     ;((gastos ?? []) as unknown as PorFecha[]).forEach(x => { fila(x.fecha).gastos += x.tipo === 'gasto' ? x.monto : -x.monto })
 
@@ -58,9 +68,9 @@ export default function ResumenPeriodo() {
   useEffect(() => { traer() }, [p.desde, p.hasta])
 
   const tot = dias.reduce((a, d) => ({
-    vuelos: a.vuelos + d.vuelos, cobrado: a.cobrado + d.cobrado,
+    vuelos: a.vuelos + d.vuelos, bajadas: a.bajadas + d.bajadas, cobrado: a.cobrado + d.cobrado,
     pilotos: a.pilotos + d.pilotos, gastos: a.gastos + d.gastos,
-  }), { vuelos: 0, cobrado: 0, pilotos: 0, gastos: 0 })
+  }), { vuelos: 0, bajadas: 0, cobrado: 0, pilotos: 0, gastos: 0 })
   const neto = tot.cobrado - tot.pilotos - tot.gastos
 
   return (
@@ -86,13 +96,18 @@ export default function ResumenPeriodo() {
 
           <div className="bg-white rounded-2xl p-5 shadow-sm overflow-x-auto">
             <p className="text-[#0d2b5c] font-bold text-sm uppercase tracking-wide mb-4">
-              📅 Día a día ({tot.vuelos} {j.actividad_plural})
+              📅 Día a día ({rafting
+                ? `${tot.bajadas} ${tot.bajadas === 1 ? j.actividad : j.actividad_plural} · ${tot.vuelos} ${j.cliente_plural}`
+                : `${tot.vuelos} ${j.actividad_plural}`})
             </p>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-gray-500 text-xs">
                   <th className="text-left pb-2">Día</th>
-                  <th className="text-right pb-2">Vuelos</th>
+                  {rafting ? <>
+                    <th className="text-right pb-2" title={May(j.actividad_plural)}>Balsas</th>
+                    <th className="text-right pb-2" title={May(j.cliente_plural)}>Personas</th>
+                  </> : <th className="text-right pb-2">{May(j.actividad_plural)}</th>}
                   <th className="text-right pb-2">Cobrado</th>
                   <th className="text-right pb-2">{May(j.operador_plural)}</th>
                   <th className="text-right pb-2">Neto</th>
@@ -104,6 +119,7 @@ export default function ResumenPeriodo() {
                   return (
                     <tr key={d.fecha} className="border-t border-gray-100">
                       <td className="py-1.5 text-gray-700">{fmtDia(d.fecha)}</td>
+                      {rafting && <td className="py-1.5 text-right text-gray-700">{d.bajadas}</td>}
                       <td className="py-1.5 text-right text-gray-700">{d.vuelos}</td>
                       <td className="py-1.5 text-right text-gray-700">{fmtCLP(d.cobrado)}</td>
                       <td className="py-1.5 text-right text-gray-700">{fmtCLP(d.pilotos)}</td>

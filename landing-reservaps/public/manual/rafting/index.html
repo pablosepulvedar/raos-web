@@ -336,8 +336,8 @@
     <span class="etiqueta">La demo es compartida, y de ahí salen las capturas</span>
     <p>La usan todos los que la prueban: si alguien cambia el rubro, cambia para todos. Si al entrar la ves en otra
     actividad, vuelve a elegir Rafting. En una empresa real no existen ni la franja ni el selector: el rubro es fijo.</p>
-    <p>Las capturas de este manual salen de esta demo en rubro rafting. Las pantallas iguales en todos los rubros
-    se tomaron en parapente: donde diga “vuelo” o “piloto”, en tu empresa dirá “bajada” y “guía”.</p>
+    <p>Las capturas de este manual salen de esta demo en rubro rafting. Unas pocas pantallas que son iguales en
+    todos los rubros (cobro en línea, API, invitaciones) se tomaron en otra actividad.</p>
   </div>
 </section>
 
@@ -391,11 +391,11 @@
 
   <div class="dos">
     <figure class="w72">
-      <img src="shots/01-login.png" alt="">
+      <img src="shots-rafting/01-login.png" alt="">
       <figcaption><b>Acceso.</b> El logo y el color son los de la empresa.</figcaption>
     </figure>
     <figure class="w72">
-      <img src="shots/02-login-usuarios-prueba.png" alt="">
+      <img src="shots-rafting/02-login-usuarios-prueba.png" alt="">
       <figcaption><b>Solo en la demo:</b> el signo <code>?</code> muestra usuarios de prueba.</figcaption>
     </figure>
   </div>
@@ -936,11 +936,11 @@
 
   <div class="dos">
     <figure class="w72">
-      <img src="shots/20-usuarios.png" alt="">
+      <img src="shots-rafting/20-usuarios.png" alt="">
       <figcaption><b>Lista de usuarios</b> con sus roles.</figcaption>
     </figure>
     <figure class="w72">
-      <img src="shots/21-usuarios-form-p1.png" alt="">
+      <img src="shots-rafting/21-usuarios-form-p1.png" alt="">
       <figcaption><b>Nuevo usuario:</b> datos, contraseña y roles.</figcaption>
     </figure>
   </div>
@@ -987,7 +987,7 @@
 
   <div class="dos">
     <figure class="w72">
-      <img src="shots/31-mi-cuenta.png" alt="">
+      <img src="shots-rafting/31-mi-cuenta.png" alt="">
       <figcaption><b>Mi cuenta:</b> sus invitaciones, dónde trabaja y el interruptor del banco.</figcaption>
     </figure>
     <figure class="w72">
@@ -1129,7 +1129,7 @@
       <figcaption>Las horas de salida, cada una con su grado.</figcaption>
     </figure>
     <figure class="w72">
-      <img src="shots/16-valores-p1.png" alt="">
+      <img src="shots-rafting/16-valores.png" alt="">
       <figcaption>Los servicios con su precio y su tipo.</figcaption>
     </figure>
   </div>
@@ -1185,7 +1185,7 @@
 
   <h3>9.4 Métodos de pago</h3>
   <figure class="w72">
-    <img src="shots/18-metodos-pago.png" alt="">
+    <img src="shots-rafting/18-metodos-pago.png" alt="">
     <figcaption><b>Métodos de pago.</b> Solo los activos aparecen al cobrar.</figcaption>
   </figure>
   <p>Efectivo, transferencia, débito, crédito, o los que uses. Se pueden desactivar sin borrarlos: dejan de
@@ -1223,7 +1223,7 @@
   esta reserva?</i>, <i>¿quién registró este pago que no cuadra?</i></p>
 
   <figure class="w72">
-    <img src="shots/34-bitacora.png" alt="">
+    <img src="shots-rafting/34-bitacora.png" alt="">
     <figcaption><b>Quién hizo qué.</b> Cada línea dice quién, qué y cuándo; al tocarla se abre
     el detalle de lo que cambió.</figcaption>
   </figure>
@@ -1341,39 +1341,50 @@
 <section>
   <h2 id="cap-10"><span class="num">Capítulo 10</span>Reportería</h2>
 
-  <p>Acá viven todos los informes del sistema. Al entrar se abre el <b>cuadre del día</b>, que es el de siempre;
-  arriba, en el título, hay un selector para cambiar de informe. Solo aparecen los informes que tu rol tenga
-  marcados en Varios → Roles, así que dos personas pueden ver listas distintas.</p>
+  <p>Acá viven los informes. Al entrar se abre el <b>cuadre del día</b>; arriba, en el título, un selector cambia
+  de informe. Solo aparecen los que tu rol tenga marcados en Varios → Roles, así que dos personas pueden ver
+  listas distintas.</p>
+
+  <p>En rafting los informes cuentan dos cosas distintas:</p>
+  <ul>
+    <li><b>Bajadas</b> (o balsas): cada guía en cada horario. Dos balsas que salen a las 12:00 son dos bajadas.
+    Es lo que normalmente se le paga al guía.</li>
+    <li><b>Tripulantes</b>: las personas que bajaron con guía asignado. Es lo que se le cobra al cliente.</li>
+  </ul>
+  <p>Una reserva sin guía asignado no suma bajadas ni tripulantes: asígnalo en <b>Hoy</b> (capítulo 5).</p>
 
   <h3>10.1 Cuadre del día</h3>
 
-  <p>El resumen financiero de una jornada, pensado para cerrar la caja.
-  Se cambia de día con las flechas o se vuelve a hoy con el botón <b>Hoy</b>.</p>
+  <p>El resumen de plata de una jornada, para cerrar la caja. Se cambia de día con las flechas o se vuelve a hoy
+  con <b>Hoy</b>.</p>
 
   <figure class="w92">
-    <img src="shots-rafting/22-cuadre-del-dia.png" alt="">
-    <figcaption><b>Cuadre, arriba:</b> las tres cifras del día y las reservas una por una.</figcaption>
+    <img src="shots-rafting/22-cuadre-del-dia-p1.png" alt="">
+    <figcaption><b>Arriba:</b> cobrado, pagado a guías y balance, y cada reserva con sus programas y pagos.</figcaption>
   </figure>
-
   <figure class="w92">
-    <img src="shots/22-cuadre-del-dia-p2.png" alt="">
-    <figcaption><b>Cuadre, al medio:</b> otros ingresos y gastos, y el desglose por método de pago.</figcaption>
+    <img src="shots-rafting/22-cuadre-del-dia-p2.png" alt="">
+    <figcaption><b>Al medio:</b> el sitio del día, otros ingresos y gastos, y el desglose por método de pago.</figcaption>
   </figure>
-
   <figure class="w92">
-    <img src="shots/22-cuadre-del-dia-p3.png" alt="">
-    <figcaption><b>Cuadre, abajo:</b> los guías del día y el balance final.</figcaption>
+    <img src="shots-rafting/22-cuadre-del-dia-p3.png" alt="">
+    <figcaption><b>Abajo:</b> cada guía con sus bajadas y tripulantes, y el balance final.</figcaption>
   </figure>
 
   <h4>Los bloques, en orden</h4>
   <ol>
     <li><b>Las tres cifras de arriba</b> — cobrado, pagado a guías y balance del día.</li>
-    <li><b>Reservas del día</b> — cada una con su total, sus servicios, sus pagos y si quedó pagada o debiendo.</li>
-    <li><b>Otros ingresos y gastos</b> — lo que no pasa por una reserva: bencina, almuerzo, arriendo de equipo.
-        Se elige <b>+ Ingreso</b> o <b>− Gasto</b>, descripción, método de pago y monto.</li>
-    <li><b>Desglose por método de pago</b> — una fila por método con lo cobrado, lo pagado a guías, otros gastos
-        y el neto. Abajo, el total y el <b>saldo pendiente de clientes</b>.</li>
-    <li><b>Guías del día</b> — cuántas salidas hizo cada uno, cuánto se devengó y cuánto se le pagó.</li>
+    <li><b>Reservas del día</b> — cada una con su total, sus programas (Rafting, Fotos del río…), sus pagos y si
+        quedó pagada o debiendo.</li>
+    <li><b>Sitio del día</b> — dónde se bajó, si tienes más de un sitio en Varios → Sitios. Si el sitio cobra
+        entrada por persona, el cuadre la descuenta: <b>En el día</b> si se pagó ahí mismo, <b>Queda para fin de
+        mes</b> si se acumula como provisión.</li>
+    <li><b>Otros ingresos y gastos</b> — lo que no pasa por una reserva: bencina del bus, colación, arriendo de
+        trajes. Se elige <b>+ Ingreso</b> o <b>− Gasto</b>, descripción, método de pago y monto.</li>
+    <li><b>Desglose por método de pago</b> — lo cobrado, lo pagado a guías, otros gastos y el neto de cada
+        método. Abajo, el <b>saldo pendiente de clientes</b>.</li>
+    <li><b>Guías del día</b> — cada guía con sus <b>bajadas y tripulantes</b> (por ejemplo, <i>2 bajadas · 7
+        tripulantes</i>), lo que se le debe por sus valores de guía y lo que ya se le pagó.</li>
     <li><b>Balance del día</b> — la cuenta final.</li>
   </ol>
 
@@ -1383,64 +1394,67 @@
   + otros ingresos
   − pagado a guías
   − otros gastos
-  − provisión de fin de mes</pre>
+  − lo del sitio (tripulantes × lo que cobra por persona)</pre>
 
-  <p>El <b>saldo pendiente de clientes</b> se muestra aparte, en gris: es plata que aún no entra, así que no
-  suma al neto.</p>
+  <p>El <b>saldo pendiente de clientes</b> va aparte, en gris: es plata que aún no entra y no suma al neto.</p>
 
   <div class="ojo">
-    <span class="etiqueta">La provisión de fin de mes</span>
-    <p>Es una reserva de dinero por cada salida realizada, para los pagos que se hacen a fin de mes.
-    Hoy está fija en <b>$15.000 por salida</b> dentro del sistema: no se configura desde la pantalla.
-    Si tu empresa usa otro valor, hay que cambiarlo en el código.</p>
+    <span class="etiqueta">Lo que gana el guía sale de Valores</span>
+    <p>“Pagado a guías” suma lo que efectivamente le pagaste. Lo que <b>se le debe</b> sale de los valores de
+    guía que le cargues en la reserva, por ejemplo <i>Bajada guía</i> $15.000 por cada bajada (9.2). Si tu guía
+    cobra por tripulante, crea el valor así y cárgalo por cada persona.</p>
   </div>
 
   <h3>10.2 Los informes por período</h3>
 
-  <p>Los otros cuatro informes no miran un día sino un <b>rango de fechas</b>. Arriba traen tres atajos
-  —<b>Este mes</b>, <b>Mes pasado</b> y <b>30 días</b>— y dos campos de fecha para elegir cualquier otro rango.</p>
+  <p>Los otros cuatro miran un <b>rango de fechas</b>. Arriba traen <b>Este mes</b>, <b>Mes pasado</b> y
+  <b>30 días</b>, y dos campos para elegir cualquier otro rango.</p>
 
   <figure class="w72">
-    <img src="shots/37-reporte-periodo.png" alt="">
-    <figcaption><b>Resumen por período.</b> Los totales del rango y el detalle día a día.</figcaption>
+    <img src="shots-rafting/37-reporte-periodo.png" alt="">
+    <figcaption><b>Resumen por período.</b> Totales del rango y, día a día, cuántas balsas salieron y cuántas personas bajaron.</figcaption>
   </figure>
 
   <table class="tabla">
     <tr><th>Informe</th><th>Para qué sirve</th></tr>
     <tr><td><b>Resumen por período</b></td>
-        <td>Un renglón por día: bajadas, cobrado, pagado a guías y neto. Arriba, los totales del rango.
-            Es el cuadre del día, pero de un mes completo. Los días sin movimiento no aparecen.</td></tr>
+        <td>Un renglón por día: <b>balsas</b>, <b>personas</b>, cobrado, pagado a guías y neto. Arriba, los totales.
+            Sirve para ver la temporada: qué días se llenan y cuánto deja cada uno. Los días sin movimiento no aparecen.</td></tr>
     <tr><td><b>Por guía</b></td>
-        <td>Cada guía con sus salidas del rango, lo que generó, lo que se le pagó y el <b>saldo</b> que queda
-            debiéndose. Sirve para pagar a fin de mes sin sumar a mano.</td></tr>
+        <td>Cada guía con sus bajadas y tripulantes del rango, lo que generó, lo que se le pagó y el <b>saldo</b>
+            que se le debe. Sirve para pagar a fin de mes sin sumar a mano.</td></tr>
     <tr><td><b>Por servicio</b></td>
-        <td>Cuánto se vendió de cada valor del catálogo. Los valores marcados como descuento restan,
-            así el total cuadra con lo cobrado. Sirve para saber qué se vende y qué no.</td></tr>
+        <td>Cuánto se vendió de cada programa y de cada extra (fotos, traslado). Los descuentos restan, así el
+            total cuadra con lo cobrado.</td></tr>
     <tr><td><b>Por método de pago</b></td>
-        <td>Cuánto entró y cuánto salió por efectivo, transferencia, tarjeta, etc., y cuánto queda en cada uno.
+        <td>Cuánto entró y salió por efectivo, transferencia, débito, etc., y cuánto queda en cada uno.
             Sirve para cuadrar con el banco.</td></tr>
   </table>
 
   <figure class="w72">
-    <img src="shots/38-reporte-guia.png" alt="">
-    <figcaption><b>Por guía.</b> Lo que generó cada uno, lo que se le pagó y el saldo que queda.</figcaption>
+    <img src="shots-rafting/38-reporte-guia.png" alt="">
+    <figcaption><b>Por guía.</b> 4 bajadas con 18 tripulantes; lo que generó, lo pagado y el saldo.</figcaption>
   </figure>
-
   <figure class="w72">
-    <img src="shots/39-reporte-servicio.png" alt="">
-    <figcaption><b>Por servicio.</b> Qué se vende y qué no, con los descuentos restando.</figcaption>
+    <img src="shots-rafting/39-reporte-servicio.png" alt="">
+    <figcaption><b>Por servicio.</b> Qué programas y extras se venden.</figcaption>
   </figure>
-
   <figure class="w72">
-    <img src="shots/40-reporte-metodo-pago.png" alt="">
+    <img src="shots-rafting/40-reporte-metodo-pago.png" alt="">
     <figcaption><b>Por método de pago.</b> Entró, salió y queda en cada medio de pago.</figcaption>
   </figure>
 
   <div class="ojo">
     <span class="etiqueta">Un guía solo ve lo suyo</span>
-    <p>Si le das a un guía el informe <b>Por guía</b>, va a ver únicamente sus propias salidas y sus propios
-    pagos, con un aviso que se lo recuerda. Eso no depende de la pantalla: lo impide la base de datos,
-    así que no hay forma de que vea los datos de otro guía ni los ingresos de la empresa.</p>
+    <p>Si le das a un guía el informe <b>Por guía</b>, ve únicamente sus propias bajadas y pagos, con un aviso que
+    se lo recuerda. No depende de la pantalla: lo impide la base de datos, así que no hay forma de que vea lo de
+    otro guía ni los ingresos de la empresa.</p>
+  </div>
+
+  <div class="nota">
+    <span class="etiqueta">Las horas del río no están acá</span>
+    <p>La hora de inicio y término de cada bajada, la charla de seguridad y las embarcaciones de apoyo se anotan
+    en <b>Hoy → Balsas de hoy</b> (capítulo 5). Cada guía las ve después en su <b>libro de descensos</b> (capítulo 8).</p>
   </div>
 </section>
 
@@ -1786,7 +1800,6 @@
     <tr><th>Tema</th><th>Situación</th></tr>
     <tr><td>Texto de la ficha de rafting</td><td>Cubre el contenido mínimo del D.S. 19; falta la revisión de un abogado.</td></tr>
     <tr><td>Cobro en línea</td><td>Implementado, pero sin una vuelta completa probada con credenciales reales de Mercado Pago.</td></tr>
-    <tr><td>Provisión de fin de mes</td><td>Fija en $15.000 por salida dentro del código; no se configura desde la aplicación.</td></tr>
     <tr><td>Avisos de la norma</td><td>Cupos, seguridad y edades se avisan y la ficha los exige, pero el sistema no impide que una balsa salga sobre su cupo: la decisión en el río es del guía.</td></tr>
   </table>
 

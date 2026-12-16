@@ -180,7 +180,7 @@ export default function Roles() {
           <label className="block text-[#1e5a96] font-bold text-sm mb-1">Nombre</label>
           <input
             className="w-full border border-[#b0cce8] rounded-lg p-3 text-sm mb-4 bg-white"
-            placeholder="admin, piloto, recepción..."
+            placeholder={`admin, ${j.operador}, recepción...`}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && saveRol()}

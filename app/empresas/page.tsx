@@ -52,13 +52,13 @@ const urlDe = (slug: string) =>
   (process.env.NEXT_PUBLIC_TENANT_URL ?? '').replace('{slug}', slug)
 
 const cuando = (fecha: string | null) => {
-  if (!fecha) return 'Sin vuelos asignados'
+  if (!fecha) return 'Sin salidas asignadas'
   const dias = Math.round((Date.now() - new Date(fecha + 'T12:00:00').getTime()) / 86_400_000)
-  if (dias <= 0) return 'Vuelo hoy'
-  if (dias === 1) return 'Último vuelo ayer'
-  if (dias < 30) return `Último vuelo hace ${dias} días`
-  if (dias < 365) return `Último vuelo hace ${Math.round(dias / 30)} meses`
-  return 'Último vuelo hace más de un año'
+  if (dias <= 0) return 'Salida hoy'
+  if (dias === 1) return 'Última salida ayer'
+  if (dias < 30) return `Última salida hace ${dias} días`
+  if (dias < 365) return `Última salida hace ${Math.round(dias / 30)} meses`
+  return 'Última salida hace más de un año'
 }
 
 // D.S. 19 art. 34, 2.2 f): la ficha de cada pasajero lleva nombre y cédula del guía a cargo
@@ -84,7 +84,7 @@ function MiRut() {
       <label className="block font-bold text-[#0d2b5c]">Mi RUT o pasaporte</label>
       <input className="w-full mt-2 border border-[#b0cce8] rounded-lg p-3 text-sm" placeholder="12.345.678-9"
         defaultValue={rut} onBlur={e => e.target.value.trim() !== rut && guardar(e.target.value)} />
-      <p className="text-xs text-gray-500 mt-1">{msg || 'Sale en la ficha de cada pasajero que llevas: la ley pide nombre y cédula del guía a cargo.'}</p>
+      <p className="text-xs text-gray-500 mt-1">{msg || 'Sale en la ficha de cada persona que llevas: la ley pide nombre y cédula del guía a cargo.'}</p>
     </div>
   )
 }
