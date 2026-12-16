@@ -12,7 +12,7 @@ type Metodo = { id: number; nombre: string; activo: boolean; created_at: string 
 export default function MetodosPago() {
   const [metodos, setMetodos] = useState<Metodo[]>([])
   const [nombre, setNombre] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)

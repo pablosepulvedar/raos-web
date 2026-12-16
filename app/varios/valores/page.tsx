@@ -36,7 +36,7 @@ export default function Valores() {
   const [piloto, setPiloto] = useState(false)
   const [pasajero, setPasajero] = useState(true)
   const [descuento, setDescuento] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)

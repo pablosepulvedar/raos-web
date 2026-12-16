@@ -24,7 +24,7 @@ export default function Horarios() {
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [hour, setHour] = useState('12')
   const [minute, setMinute] = useState('00')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
