@@ -13,8 +13,8 @@ const menuItems = [
   { href: '/varios/incidentes', icon: '⚠️', label: 'Incidentes y reclamos', desc: 'Archivo de incidentes, accidentes y reclamos' },
   { href: '/varios/sitios', icon: '🏔️', label: 'Sitios', desc: 'Dónde operas y cuánto cobra cada lugar' },
   { href: '/varios/metodos_pago', icon: '💳', label: 'Métodos de pago', desc: 'Formas de pago disponibles' },
+  { href: '/reservar', icon: '🌐', label: 'Página de reservas', desc: 'Lo que ven tus clientes para reservar solos. Comparte este link' },
   { href: '/varios/pagos', icon: '🔗', label: 'Cobro en línea', desc: 'Conecta Mercado Pago y manda links de pago' },
-  { href: '/varios/calendar', icon: '📅', label: 'Google Calendar', desc: 'Conecta tu calendario y define cómo se leen tus eventos' },
   { href: '/fichas', icon: '📋', label: 'Fichas firmadas', desc: 'Todas las fichas de riesgo, para buscarlas e imprimirlas' },
   { href: '/varios/bitacora', icon: '🧾', label: 'Quién hizo qué', desc: 'Quién creó, cambió o borró cada cosa' },
 ]

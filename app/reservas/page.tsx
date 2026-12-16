@@ -60,6 +60,7 @@ export default function Reservas() {
   const [valores,  setValores]  = useState<Valor[]>([])
 
   const [tab, setTab] = useState<'agenda'|'hoy'|'espera'>('agenda')
+  const [porConfirmar, setPorConfirmar] = useState(0)   // pedidas por la web (/reservar)
 
   // Detail modal (md+)
   const [detailId, setDetailId] = useState<string|null>(null)
@@ -152,6 +153,11 @@ export default function Reservas() {
   useEffect(() => {
     try { if (localStorage.getItem('reservas-tab') === 'hoy') setTab('hoy') } catch {}
   }, [])
+  const contarPorConfirmar = useCallback(() => {
+    sb.from('reservas').select('id', { count: 'exact', head: true }).not('por_confirmar_at', 'is', null)
+      .then(({ count }) => setPorConfirmar(count ?? 0))
+  }, [sb])
+  useEffect(() => { contarPorConfirmar() }, [contarPorConfirmar])
   const cambiarTab = (k: 'agenda'|'hoy'|'espera') => {
     setTab(k)
     try { localStorage.setItem('reservas-tab', k) } catch {}
@@ -293,6 +299,9 @@ export default function Reservas() {
             className={`flex-1 py-2 rounded-xl text-sm font-bold transition-colors ${
               tab === k ? 'bg-[#2e6db4] text-white' : 'bg-[rgba(46,109,180,0.12)] text-[#2e6db4]'}`}>
             {label}
+            {k === 'espera' && porConfirmar > 0 && (
+              <span className="ml-1.5 inline-block min-w-5 px-1.5 rounded-full bg-[#f59e0b] text-white text-xs">{porConfirmar}</span>
+            )}
           </button>
         ))}
       </div>
@@ -334,7 +343,7 @@ export default function Reservas() {
       )}
 
       {/* ── Lista ── */}
-      {tab === 'hoy' ? <DiaDeVuelo /> : tab === 'espera' ? <EnEspera /> : (
+      {tab === 'hoy' ? <DiaDeVuelo /> : tab === 'espera' ? <EnEspera alCambiar={contarPorConfirmar} /> : (
       <main className="max-w-lg mx-auto pb-28 px-0" ref={listRef}>
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">

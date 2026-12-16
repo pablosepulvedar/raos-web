@@ -2,13 +2,11 @@
 // El manual vive en la landing del producto, igual para todas las empresas.
 export const MANUAL = 'https://reservaps.cl/manual/'
 
-// Se busca el prefijo más largo que calce, así /varios/calendar gana sobre /varios.
+// Se busca el prefijo más largo que calce, así /varios/bitacora gana sobre /varios.
 const CAPITULOS: Array<[string, string]> = [
   ['/empresas', 'cap-2'],
-  ['/varios/calendar', 'cap-11'],
   ['/varios/bitacora', 'cap-9'],
   ['/varios', 'cap-9'],
-  ['/calendar', 'cap-11'],
   ['/reservas', 'cap-4'],
   ['/reserva/', 'cap-4'],
   ['/fichas/', 'cap-6'],

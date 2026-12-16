@@ -11,7 +11,7 @@ type Cuenta = { estado: string; vence: string; suspende: string }
 // amarilla 7 días. Después: la app se suspende, salvo para el superadmin.
 // ponytail: el bloqueo es de pantalla; las fichas públicas y la API siguen andando
 // para no dejar botados a los pasajeros. Si hace falta cortar todo, va al RLS.
-const LIBRES = ['/login', '/ficha/', '/docs', '/admin']
+const LIBRES = ['/login', '/ficha/', '/docs', '/admin', '/reservar']
 const fecha = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })
 
 export default function AvisoCuenta({ children }: { children: React.ReactNode }) {

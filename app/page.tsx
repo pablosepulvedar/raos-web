@@ -57,18 +57,6 @@ const menuItems = [
     sombra: 'rgba(13,43,92,0.4)',
   },
   {
-    href: '/calendar',
-    permiso: 'calendar',
-    emoji: '🗓️',
-    titulo: 'Importar Calendar',
-    descripcion: 'Importar reservas desde Google Calendar',
-    from: '#34a853',
-    to: '#1e7e34',
-    texto: '#fff',
-    subtexto: '#c8f0d4',
-    sombra: 'rgba(52,168,83,0.35)',
-  },
-  {
     href: '/reporte',
     // Cada reporte es un permiso aparte: basta tener uno para ver la tarjeta
     permisos: PERMISOS_REPORTE,

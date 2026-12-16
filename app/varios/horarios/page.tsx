@@ -9,7 +9,7 @@ import { ROMANO, reglasGrado } from '@/lib/rafting'
 
 const supabase = createClient()
 
-type Horario = { id: number; horario: number; created_at: string; grado: number | null }
+type Horario = { id: number; horario: number; created_at: string; grado: number | null; cupo_web: number | null }
 
 const formatHorario = (value: number) => {
   const s = String(value).padStart(4, '0')
@@ -20,6 +20,7 @@ export default function Horarios() {
   // En rafting cada horario lleva el grado del río de esa salida (NCh2991)
   const rafting = useJerga().codigo === 'rafting'
   const [grado, setGrado] = useState<number | null>(3)
+  const [cupo, setCupo] = useState('')   // personas que acepta la página de reservas; vacío = sin límite
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [hour, setHour] = useState('12')
   const [minute, setMinute] = useState('00')
@@ -38,7 +39,7 @@ export default function Horarios() {
 
   useEffect(() => { fetchHorarios() }, [])
 
-  const resetForm = () => { setHour('12'); setMinute('00'); setGrado(3); setEditingId(null); setError(null) }
+  const resetForm = () => { setHour('12'); setMinute('00'); setGrado(3); setCupo(''); setEditingId(null); setError(null) }
 
   const saveHorario = async () => {
     setError(null)
@@ -48,7 +49,10 @@ export default function Horarios() {
       return setError('Ingresa una hora válida (00-23) y minutos (00-59)')
     }
     const horarioInt = Number(`${h}${m}`)
-    const datos: { horario: number; grado?: number | null } = rafting ? { horario: horarioInt, grado } : { horario: horarioInt }
+    const cupo_web = cupo ? Number(cupo) : null
+    if (cupo_web !== null && cupo_web < 1) return setError('El cupo debe ser mayor que 0, o vacío para no limitar')
+    const datos: { horario: number; cupo_web: number | null; grado?: number | null } =
+      rafting ? { horario: horarioInt, cupo_web, grado } : { horario: horarioInt, cupo_web }
     setSaving(true)
     try {
       if (editingId) {
@@ -118,6 +122,7 @@ export default function Horarios() {
                         </span>
                       )}
                     </p>
+                    {item.cupo_web && <p className="text-xs text-[#2e6db4]">Página de reservas: hasta {item.cupo_web} personas</p>}
                     <p className="text-gray-400 text-xs mt-1">
                       Creado: {item.created_at ? new Date(item.created_at).toLocaleString('es-CL') : '---'}
                     </p>
@@ -129,6 +134,7 @@ export default function Horarios() {
                         setHour(raw.slice(0, 2))
                         setMinute(raw.slice(2))
                         setGrado(item.grado)
+                        setCupo(item.cupo_web ? String(item.cupo_web) : '')
                         setEditingId(item.id)
                         setError(null)
                       }}
@@ -177,6 +183,19 @@ export default function Horarios() {
                 onChange={(e) => setMinute(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))}
               />
             </div>
+          </div>
+          <div className="mb-4">
+            <label className="block text-[#1e5a96] font-bold text-sm mb-1">Cupo en la página de reservas</label>
+            <input
+              className="w-full border border-[#b0cce8] rounded-lg p-3 text-sm bg-white"
+              placeholder="Sin límite"
+              inputMode="numeric"
+              value={cupo}
+              onChange={(e) => setCupo(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Cuántas personas pueden pedir este horario por la web en un mismo día. Las que cargas tú también cuentan, pero a ti no te frena.
+            </p>
           </div>
           {rafting && (
             <div className="mb-4">

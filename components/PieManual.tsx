@@ -14,7 +14,7 @@ export default function PieManual() {
   const [oculto, setOculto] = useState(false)
   // En cuentas.* (finanzas personales) el manual de Reservaps no viene al caso
   const esCuentas = useEsCuentas()
-  if (oculto || esCuentas || path === '/login' || path.startsWith('/ficha/') || path.startsWith('/docs/')) return null
+  if (oculto || esCuentas || path === '/login' || path.startsWith('/ficha/') || path.startsWith('/docs/') || path === '/reservar') return null
 
   // Flotante y chico: como pie de página sumaba alto a pantallas que ya ocupan
   // la ventana entera (min-h-screen) y obligaba a hacer scroll. Va a la
